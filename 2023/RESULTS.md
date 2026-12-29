@@ -204,6 +204,41 @@ samples remain under the ignored `evaluation/reports/close-diagnostic-*/`
 directories. Repeat trials before treating the measurements as a stable
 capacity estimate.
 
+## 2026-12-29 · Server-side keepalive
+
+**Change** Set Nginx's downstream `keepalive_timeout` to `0s`, which closes
+the client connection after each response. The Nginx-to-API upstream
+keepalive pool remains enabled. The original Gatling simulation and its
+connection settings stayed unchanged.
+
+**Observed effect** Two full runs with the new setting had substantially
+fewer premature closes and more persisted people. Response latency rose
+considerably.
+
+| Nginx client keepalive | Persisted people | Premature closes | p99 latency |
+| --- | ---: | ---: | ---: |
+| 5 s | 39,339 | 10,500 | 2,143 ms |
+| 1 s | 39,154 | 10,838 | 3,163 ms |
+| 0 s, first run | 46,593 | 11 | 19,126 ms |
+| 0 s, repeat | 46,041 | 958 | 21,917 ms |
+
+The 0 s runs failed 0.01% and 0.84% of checks respectively. Both had zero
+logged API open-file errors and Nginx connection-slot warnings. These local
+runs support the server-side change for this competition workload. They
+also show substantial latency and run-to-run variation. Disabling
+keepalive increases connection churn, so evaluate the tradeoff for other
+traffic patterns.
+
+**Reproduce** From `2023/` with Docker and port 9999 free
+
+```sh
+./evaluation/run-keepalive-experiment.sh
+```
+
+Set `KEEPALIVE_VALUES="0"` to run only the current setting. The runner
+uses a disposable Compose project and records reports under
+`evaluation/reports/server-keepalive-*/`.
+
 ## Reproducing the experiments
 
 Existing databases need the index migration before starting the updated
