@@ -2,6 +2,10 @@
 
 ## Insights
 
+uvloop improved throughput at 8 workers in both workloads, with mixed results
+at higher concurrency. All 36 runs passed balance checks. The image defaults
+to uvloop and can be switched to asyncio for comparison.
+
 Consolidating SQL reduced median run-level mean latency by about 10% and increased
 throughput by 11.7% in the three-run local comparison. All six runs kept
 balances consistent. The official Gatling scenario passed its checks, but
@@ -12,6 +16,42 @@ was not rerun for the consolidation experiment.
 Measurements use local Docker Compose stacks. Service limits and image
 versions are recorded in `docker-compose.yml` and `Dockerfile`. The load
 generator shares host resources with the stack.
+
+## 2026-12-29 · Event loop experiment
+
+Compared Uvicorn with asyncio and uvloop 0.21.0. Both used h11, a pool limit
+of 6 per API instance, and the standard Compose resource limits. Each mode
+ran three repetitions at 8, 16 and 32 workers against one or five accounts.
+Each run lasted 15 seconds. Each mode and repetition started with a fresh
+database and passed the smoke test. Mode order alternated between repetitions.
+
+Values are median throughput / mean latency / p95 / p99 across three runs.
+Throughput is in requests per second and latency is in milliseconds.
+
+| Workers | Accounts | asyncio | uvloop |
+| ---: | ---: | ---: | ---: |
+| 8 | 1 | 430.8 / 18.6 / 72.1 / 80.9 | 494.5 / 16.2 / 61.7 / 72.7 |
+| 8 | 5 | 444.4 / 18.0 / 75.7 / 79.6 | 484.3 / 16.5 / 71.8 / 78.0 |
+| 16 | 1 | 502.0 / 31.8 / 88.2 / 97.6 | 451.1 / 35.3 / 88.5 / 108.5 |
+| 16 | 5 | 586.5 / 27.3 / 85.6 / 93.0 | 592.6 / 27.0 / 85.6 / 93.3 |
+| 32 | 1 | 541.6 / 59.0 / 170.5 / 197.5 | 550.6 / 58.0 / 177.0 / 229.1 |
+| 32 | 5 | 546.3 / 58.5 / 178.5 / 203.1 | 620.0 / 51.3 / 175.2 / 209.0 |
+
+All 36 runs had zero unexpected responses and consistent balances. uvloop
+improved throughput by about 15% and 9% at 8 workers for one and five
+accounts respectively. At 16 workers on one account it was slower, and at
+32 workers its p99 was higher in both workloads. Results vary with load.
+The closed-loop workload favors debits and includes overdraft rejections.
+The generator shares host resources with the services, and the official
+Gatling simulation was not rerun.
+
+Raw data is in [uvloop.json](evaluation/measurements/uvloop.json). Reproduce
+from the repository root with
+
+```sh
+python3 2024/evaluation/benchmark-loops.py --seconds 15 --repeats 3 \
+  --output 2024/evaluation/measurements/uvloop.json
+```
 
 ## 2026-12-29 · Connection pool experiment
 

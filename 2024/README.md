@@ -2,6 +2,8 @@
 
 FastAPI and PostgreSQL implement credits, debits and account statements.
 Nginx distributes requests across two API instances on port 9999.
+Uvicorn uses uvloop and h11 by default. Set `UVICORN_LOOP=asyncio` when
+starting Compose to compare the standard event loop.
 
 ## Run
 
