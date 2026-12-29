@@ -1,0 +1,90 @@
+{
+    "root_group": {
+        "checks": {},
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {}
+    },
+    "metrics": {
+        "http_req_connecting": {
+            "p(99)": 0.21989463
+        },
+        "http_req_sending": {
+            "p(99)": 0.04149072999999998
+        },
+        "dropped_iterations": {
+            "count": 57964,
+            "rate": 475.12795018910896
+        },
+        "error_count": {
+            "count": 13823,
+            "rate": 113.30642563425667
+        },
+        "fn_count": {
+            "rate": 0.11475728560222768,
+            "count": 14
+        },
+        "http_req_blocked": {
+            "p(99)": 0.2791133099999999
+        },
+        "http_reqs": {
+            "count": 14094,
+            "rate": 115.52779880555693
+        },
+        "fp_count": {
+            "count": 20,
+            "rate": 0.16393897943175384
+        },
+        "http_req_duration": {
+            "p(99)": 2002.05324874
+        },
+        "http_req_waiting": {
+            "p(99)": 2002.03679962
+        },
+        "http_req_failed": {
+            "passes": 13823,
+            "fails": 271,
+            "value": 0.9807719596991628
+        },
+        "iteration_duration": {
+            "p(99)": 2002.42994468
+        },
+        "iterations": {
+            "count": 14094,
+            "rate": 115.52779880555693
+        },
+        "vus": {
+            "max": 250,
+            "value": 52,
+            "min": 0
+        },
+        "vus_max": {
+            "value": 250,
+            "min": 100,
+            "max": 250
+        },
+        "tn_count": {
+            "count": 170,
+            "rate": 1.3934813251699076
+        },
+        "data_sent": {
+            "count": 8359752,
+            "rate": 68524.46055912814
+        },
+        "data_received": {
+            "count": 51306,
+            "rate": 420.5526639362781
+        },
+        "http_req_tls_handshaking": {
+            "p(99)": 0
+        },
+        "http_req_receiving": {
+            "p(99)": 0.048874849999999984
+        },
+        "tp_count": {
+            "count": 67,
+            "rate": 0.5491955810963753
+        }
+    }
+}

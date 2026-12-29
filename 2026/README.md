@@ -32,3 +32,5 @@ Use `docker compose down` to stop the stack. Only one edition can bind
 port 9999 at a time.
 
 Official challenge source: https://github.com/zanfranceschi/rinha-de-backend-2026
+
+Measured local results are in [RESULTS.md](RESULTS.md).

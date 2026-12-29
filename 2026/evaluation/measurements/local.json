@@ -1,0 +1,29 @@
+{
+  "edition": "2026",
+  "workers": 2,
+  "target_seconds": 30.0,
+  "per_worker_rate_cap": 0,
+  "elapsed_seconds": 30.06,
+  "requests": 781,
+  "requests_per_second": 25.98,
+  "unexpected_responses": 0,
+  "latency_ms": {
+    "mean": 76.94,
+    "p50": 64.35,
+    "p95": 159.35,
+    "p99": 167.04
+  },
+  "by_operation": {
+    "score": {
+      "count": 781,
+      "statuses": {
+        "200": 781
+      }
+    }
+  },
+  "labeled_predictions": 781,
+  "correct_predictions": 668,
+  "false_positives": 54,
+  "false_negatives": 59,
+  "exact_score_matches": 588
+}
