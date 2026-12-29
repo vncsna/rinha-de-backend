@@ -59,7 +59,7 @@ Start both processors and the backend as described in [README](README.md).
 From the repository root
 
 ```sh
-python3 benchmarks/run.py 2025 --port 9999 --workers 8 --rate 10 --seconds 15 \
+python3 2025/evaluation/benchmark.py --port 9999 --workers 8 --rate 10 --seconds 15 \
   --output 2025/evaluation/measurements/local.json
 ```
 

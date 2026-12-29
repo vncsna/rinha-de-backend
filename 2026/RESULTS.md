@@ -52,7 +52,7 @@ Raw data: [local.json](evaluation/measurements/local.json),
 Start the stack as described in [README](README.md). From the repository root
 
 ```sh
-python3 benchmarks/run.py 2026 --port 9999 --workers 2 --seconds 30 \
+python3 2026/evaluation/benchmark.py --port 9999 --workers 2 --seconds 30 \
   --output 2026/evaluation/measurements/local.json
 ```
 

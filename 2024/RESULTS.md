@@ -50,7 +50,7 @@ and [per-operation stats](evaluation/measurements/official-stats.json).
 Start a fresh stack, then run from the repository root
 
 ```sh
-python3 benchmarks/run.py 2024 --port 9999 --workers 8 --seconds 15 \
+python3 2024/evaluation/benchmark.py --port 9999 --workers 8 --seconds 15 \
   --output 2024/evaluation/measurements/local.json
 ```
 
