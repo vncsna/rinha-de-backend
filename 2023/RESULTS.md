@@ -157,6 +157,53 @@ The runner creates and removes its own disposable Compose project and
 database volume. Reports and service logs are written under
 `evaluation/reports/full-comparison-*/` and ignored by Git.
 
+## 2026-12-29 · Investigating premature closes
+
+**Change** Added a local diagnostic runner that tags requests with the
+Gatling user ID, logs Nginx access records, samples Linux TCP socket counts,
+and captures TCP listen counters. The runner leaves the original simulation
+unchanged. Diagnostic logging adds overhead.
+
+**Observed effect** In the default diagnostic run, all 13,723 premature
+closes lacked a matching Nginx access record. The host reached 28,230 distinct
+source ports targeting port 9999, close to the 28,232 ports in its
+`32768–60999` ephemeral range. Host and Nginx listen-drop and overflow
+counters did not increase. This points to local connection pressure before
+Nginx completed the requests. It does not prove the cause of every close.
+
+| Diagnostic run | Default connections | Shared connections |
+| --- | ---: | ---: |
+| Persisted people | 37,127 | 41,003 |
+| Premature closes | 13,723 | 7,995 |
+| Peak distinct source ports | 28,230 | 11,672 |
+
+Shared connections reduced port pressure and closes in this trial. The
+shared run still logged Nginx connection-slot warnings. It changes the
+client workload, so keep the original simulation for competition comparisons.
+
+A separate trial raised the Nginx listen backlog to 4,096. It recorded zero
+listen overflows or drops and 18,269 premature closes. The backlog increase
+showed no benefit in this trial and was not adopted.
+
+Gatling describes a premature close as a socket closing before the response
+finishes. Its [maintainer discussion](https://community.gatling.io/t/why-j-i-ioexception-premature-close-error/8599)
+explains the error, and the [HTTP protocol reference](https://docs.gatling.io/reference/script/protocols/http/protocol/)
+describes shared connection pools.
+
+**Reproduce** From `2023/` on Linux with Docker and port 9999 free
+
+```sh
+./evaluation/run-close-diagnostic.sh
+GATLING_SHARE_CONNECTIONS=1 ./evaluation/run-close-diagnostic.sh
+NGINX_BACKLOG=4096 ./evaluation/run-close-diagnostic.sh
+python3 evaluation/analyze-close-diagnostic.py evaluation/reports/close-diagnostic-<run-id>
+```
+
+Each run uses and removes a disposable Compose project. Logs and socket
+samples remain under the ignored `evaluation/reports/close-diagnostic-*/`
+directories. Repeat trials before treating the measurements as a stable
+capacity estimate.
+
 ## Reproducing the experiments
 
 Existing databases need the index migration before starting the updated

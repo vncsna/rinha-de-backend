@@ -6,12 +6,16 @@ RUN_ID=$(date +%Y%m%d%H%M%S)-$$
 OUT="$ROOT/evaluation/reports/close-diagnostic-$RUN_ID"
 PROJECT="rinha2023-diagnostic-$RUN_ID"
 mkdir -p "$OUT/simulations/rinhabackend" "$OUT/report"
-cleanup() { docker compose -p "$PROJECT" down -v > "$OUT/down.log" 2>&1 || true; }
+SAMPLER=
+cleanup() {
+  if [ -n "$SAMPLER" ]; then kill "$SAMPLER" 2>/dev/null || true; wait "$SAMPLER" 2>/dev/null || true; fi
+  docker compose -p "$PROJECT" down -v > "$OUT/down.log" 2>&1 || true
+}
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
-python3 - "$OUT" "${NGINX_BACKLOG:-}" <<'PY'
+python3 - "$OUT" "${NGINX_BACKLOG:-}" "${GATLING_SHARE_CONNECTIONS:-0}" <<'PY'
 from pathlib import Path
 import sys
 out = Path(sys.argv[1])
@@ -19,6 +23,9 @@ source = Path("evaluation/stress-test/user-files/simulations/rinhabackend/RinhaB
 source = source.replace('.baseUrl("http://localhost:9999")',
     '.baseUrl("http://localhost:9999")\n    .header("X-Benchmark-User", '
     '(session: io.gatling.core.session.Session) => session.userId.toString)')
+if sys.argv[3] == "1":
+    source = source.replace('.header("X-Benchmark-User", ',
+                            '.shareConnections\n    .header("X-Benchmark-User", ')
 (out / "simulations/rinhabackend/RinhaBackendSimulation.scala").write_text(source)
 nginx = Path("nginx.conf").read_text().replace("    access_log off;", """    log_format diagnostic '$msec|$http_x_benchmark_user|$request_method|$uri|$status|$request_completion|$connection_requests|$request_time|$upstream_status|$upstream_response_time';
     access_log /dev/stdout diagnostic;""")
@@ -48,6 +55,8 @@ done
 docker compose -p "$PROJECT" exec -T nginx cat /proc/net/netstat > "$OUT/nginx-netstat-before.txt"
 docker compose -p "$PROJECT" exec -T nginx cat /proc/sys/net/core/somaxconn > "$OUT/somaxconn.txt"
 cat /proc/net/netstat > "$OUT/host-netstat-before.txt"
+python3 evaluation/sample-local-sockets.py > "$OUT/local-sockets.jsonl" &
+SAMPLER=$!
 docker run --rm --network host --ulimit nofile=16384:16384 \
   -v "$OUT/simulations:/simulations:ro" \
   -v "$ROOT/evaluation/stress-test/user-files/resources:/resources:ro" \
@@ -55,6 +64,9 @@ docker run --rm --network host --ulimit nofile=16384:16384 \
   -v "$OUT/report:/results" gerritforge/gatling:3.9.5 \
   -rm local -s RinhaBackendSimulation -rd "Connection diagnostic" \
   -rf /results -sf /simulations -rsf /resources > "$OUT/gatling.log" 2>&1
+kill "$SAMPLER" 2>/dev/null || true
+wait "$SAMPLER" 2>/dev/null || true
+SAMPLER=
 docker compose -p "$PROJECT" exec -T nginx cat /proc/net/netstat > "$OUT/nginx-netstat-after.txt"
 cat /proc/net/netstat > "$OUT/host-netstat-after.txt"
 docker compose -p "$PROJECT" logs --no-color nginx > "$OUT/nginx.log" 2>&1
