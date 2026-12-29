@@ -1,6 +1,5 @@
 import os
 from contextlib import asynccontextmanager
-from datetime import timezone
 
 import asyncpg
 from fastapi import FastAPI, HTTPException, Request
@@ -27,29 +26,37 @@ async def transact(id: int, body: Transaction, request: Request):
         raise HTTPException(404)
     delta = body.valor if body.tipo == "c" else -body.valor
     async with request.app.state.pool.acquire() as con:
-        async with con.transaction():
-            row = await con.fetchrow(
-                """UPDATE clientes SET saldo = saldo + $2
-                   WHERE id = $1 AND saldo::numeric + $2 >= -limite
+        row = await con.fetchrow(
+            """WITH updated AS (
+                 UPDATE clientes SET saldo = saldo + $2
+                 WHERE id = $1 AND saldo::numeric + $2 >= -limite
                    AND saldo::numeric + $2 <= 9223372036854775807
-                   RETURNING limite, saldo""", id, delta)
-            if row is None:
-                raise HTTPException(422)
-            await con.execute(
-                "INSERT INTO transacoes (cliente_id,valor,tipo,descricao) VALUES ($1,$2,$3,$4)",
-                id, body.valor, body.tipo, body.descricao)
+                 RETURNING id, limite, saldo
+               ), inserted AS (
+                 INSERT INTO transacoes (cliente_id,valor,tipo,descricao)
+                 SELECT id,$3,$4,$5 FROM updated RETURNING cliente_id
+               )
+               SELECT limite,saldo FROM updated JOIN inserted ON inserted.cliente_id=updated.id""",
+            id, delta, body.valor, body.tipo, body.descricao)
+        if row is None:
+            raise HTTPException(422)
     return dict(row)
 
 @app.get("/clientes/{id}/extrato")
 async def statement(id: int, request: Request):
+    if id not in range(1, 6):
+        raise HTTPException(404)
     async with request.app.state.pool.acquire() as con:
-        async with con.transaction(isolation="repeatable_read", readonly=True):
-            row = await con.fetchrow("SELECT limite,saldo FROM clientes WHERE id=$1", id)
-            if row is None:
-                raise HTTPException(404)
-            tx = await con.fetch(
-                """SELECT valor,tipo,descricao,realizada_em FROM transacoes
-                   WHERE cliente_id=$1 ORDER BY id DESC LIMIT 10""", id)
-            now = await con.fetchval("SELECT clock_timestamp()")
-    return {"saldo":{"total":row["saldo"], "limite":row["limite"], "data_extrato":now},
-            "ultimas_transacoes":[dict(item) for item in tx]}
+        rows = await con.fetch(
+            """SELECT c.limite,c.saldo,statement_timestamp() AS data_extrato,
+                      t.valor,t.tipo,t.descricao,t.realizada_em
+               FROM clientes c LEFT JOIN LATERAL (
+                 SELECT id,valor,tipo,descricao,realizada_em FROM transacoes
+                 WHERE cliente_id=c.id ORDER BY id DESC LIMIT 10
+               ) t ON true WHERE c.id=$1 ORDER BY t.id DESC""", id)
+    if not rows:
+        raise HTTPException(404)
+    row = rows[0]
+    return {"saldo":{"total":row["saldo"], "limite":row["limite"], "data_extrato":row["data_extrato"]},
+            "ultimas_transacoes":[{key: item[key] for key in ("valor", "tipo", "descricao", "realizada_em")}
+                                  for item in rows if item["valor"] is not None]}

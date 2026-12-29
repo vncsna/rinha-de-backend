@@ -1,0 +1,38 @@
+{
+  "edition": "2024",
+  "workers": 8,
+  "target_seconds": 15.0,
+  "per_worker_rate_cap": 0,
+  "elapsed_seconds": 15.016,
+  "requests": 5063,
+  "requests_per_second": 337.17,
+  "unexpected_responses": 0,
+  "latency_ms": {
+    "mean": 23.7,
+    "p50": 11.79,
+    "p95": 77.29,
+    "p99": 90.24
+  },
+  "by_operation": {
+    "c": {
+      "count": 1265,
+      "statuses": {
+        "200": 1265
+      }
+    },
+    "d": {
+      "count": 2531,
+      "statuses": {
+        "422": 1269,
+        "200": 1262
+      }
+    },
+    "statement": {
+      "count": 1267,
+      "statuses": {
+        "200": 1267
+      }
+    }
+  },
+  "balance_consistent": true
+}

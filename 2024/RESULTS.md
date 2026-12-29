@@ -6,6 +6,37 @@ Measurements use local Docker Compose stacks. Service limits and image
 versions are recorded in `docker-compose.yml` and `Dockerfile`. The load
 generator shares host resources with the stack.
 
+## 2026-12-29 · SQL consolidation experiment
+
+The transaction endpoint now updates the balance and inserts the ledger entry
+in one PostgreSQL statement. A rejected update produces no ledger entry. The
+statement endpoint reads the balance and latest ten entries in one query,
+using a single PostgreSQL snapshot.
+
+Three runs per version used 8 workers for 15 seconds each, with no rate cap.
+One quarter of requests read statements and the remainder submitted one-cent
+credits and debits against account 1. Each version started with a fresh volume.
+The isolated Compose project used port 24999 and the standard service limits.
+The table reports the median of the three run-level metrics.
+
+| Metric | Baseline | Consolidated | Change |
+| --- | ---: | ---: | ---: |
+| Throughput | 343.46 req/s | 383.53 req/s | +11.7% |
+| Mean latency | 23.28 ms | 20.84 ms | −10.5% |
+| p50 | 11.71 ms | 9.60 ms | −18.0% |
+| p95 | 77.29 ms | 69.07 ms | −10.6% |
+| p99 | 90.37 ms | 81.11 ms | −10.2% |
+
+Both versions passed the concurrent smoke test. All six runs reported zero
+unexpected responses and consistent final balances. Debit rejections at the
+overdraft boundary were expected. Throughput varied across runs, and the
+closed-loop generator shares host resources with the services. Both endpoints
+changed together, so the results do not isolate their individual contributions.
+The official Gatling simulation was not rerun for this experiment.
+
+Raw measurements are in [evaluation/measurements](evaluation/measurements/)
+as `sql-baseline-{1,2,3}.json` and `sql-consolidated-{1,2,3}.json`.
+
 ## 2026-12-29 · Concurrent banking baseline
 
 Built the Compose stack with two FastAPI instances, Nginx and PostgreSQL.
