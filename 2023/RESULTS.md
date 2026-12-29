@@ -106,7 +106,7 @@ Existing databases need the index migration before starting the updated
 API. From `2023/`, using the database's Compose project
 
 ```sh
-docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rinha -d rinha < search-index.sql
+docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rinha -d rinha < migrations/002-search-index.sql
 ```
 
 New volumes initialize the index automatically. To run the controlled

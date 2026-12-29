@@ -34,14 +34,7 @@ index migration instructions.
 
 ## Evaluate
 
-With the stack running, run the smoke test from this directory
-
-```sh
-python3 tests/smoke.py
-```
-
-The smoke test inserts a uniquely named record. For the original load
-simulation, install Gatling 3.9.5 and run
+For the original load simulation, install Gatling 3.9.5 and run
 
 ```sh
 GATLING_HOME=/path/to/gatling ./evaluation/run-gatling.sh
@@ -62,7 +55,8 @@ docker compose down -v    # delete the database volume and all its data
 ## Resource allocation
 
 The Compose limits total 1.5 CPUs and 3 GiB, following the competition budget.
-PostgreSQL initializes `schema.sql` only when its data volume is empty.
+PostgreSQL runs the SQL files in `migrations/` in filename order when its
+data volume is empty. Existing volumes require applying new migrations manually.
 The API uses parameterized SQL and reads directly from the shared database
 for the count and lookups.
 
