@@ -71,15 +71,15 @@ async def create_person(request: Request):
     nickname, name, birth, stack = validate_person(data)
     person_id = uuid4()
     search = [value.casefold() for value in [nickname, name, *(stack or [])]]
-    try:
-        async with request.app.state.pool.acquire() as connection:
-            await connection.execute(
+    async with request.app.state.pool.acquire() as connection:
+        inserted = await connection.fetchval(
                 """INSERT INTO pessoas (id, apelido, nome, nascimento, stack, busca)
-                   VALUES ($1, $2, $3, $4, $5, $6)""",
+                   VALUES ($1, $2, $3, $4, $5, $6)
+                   ON CONFLICT (apelido) DO NOTHING RETURNING id""",
                 person_id, nickname, name, birth, stack, search,
             )
-    except asyncpg.UniqueViolationError:
-        raise HTTPException(422, "Duplicate apelido") from None
+    if inserted is None:
+        raise HTTPException(422, "Duplicate apelido")
     return Response(status_code=201, headers={"Location": f"/pessoas/{person_id}"})
 
 
@@ -88,13 +88,23 @@ async def search_people(request: Request):
     term = request.query_params.get("t")
     if term is None:
         raise HTTPException(400, "Query parameter t is required")
+    folded = term.casefold()
+    exact = """EXISTS (SELECT 1 FROM unnest(busca) AS field(value)
+                        WHERE strpos(field.value, $1) > 0)"""
     async with request.app.state.pool.acquire() as connection:
-        rows = await connection.fetch(
-            """SELECT id, apelido, nome, nascimento, stack FROM pessoas
-               WHERE EXISTS (SELECT 1 FROM unnest(busca) AS field(value)
-                             WHERE strpos(field.value, $1) > 0) LIMIT 50""",
-            term.casefold(),
-        )
+        if os.getenv("SEARCH_INDEX_ENABLED", "1") == "1" and len(folded) >= 3:
+            escape = chr(92)
+            escaped = folded.replace(escape, escape * 2).replace("%", escape + "%").replace("_", escape + "_")
+            rows = await connection.fetch(
+                f"""SELECT id, apelido, nome, nascimento, stack FROM pessoas
+                    WHERE rinha_search(busca) LIKE $2 AND {exact} LIMIT 50""",
+                folded, f"%{escaped}%",
+            )
+        else:
+            rows = await connection.fetch(
+                f"""SELECT id, apelido, nome, nascimento, stack FROM pessoas
+                    WHERE {exact} LIMIT 50""", folded,
+            )
     return [person_json(row) for row in rows]
 
 

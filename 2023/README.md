@@ -27,9 +27,10 @@ curl http://localhost:9999/contagem-pessoas
 Use the `Location` response header from the POST for `GET /pessoas/{id}`.
 The unique constraint on `apelido` handles simultaneous inserts across
 instances. Each process has its own asyncpg connection pool (8 connections
-maximum by default). Search uses a stored array of case-folded fields and a
-substring scan, limited to 50 rows. This deliberately simple implementation
-can become expensive as the table grows.
+maximum by default). Search uses a trigram index over case-folded fields and verifies matches
+within individual fields, limited to 50 rows. Terms shorter than three
+characters use a scan. See [RESULTS.md](RESULTS.md) for benchmarks and
+index migration instructions.
 
 ## Evaluate
 
@@ -64,3 +65,7 @@ The Compose limits total 1.5 CPUs and 3 GiB, following the competition budget.
 PostgreSQL initializes `schema.sql` only when its data volume is empty.
 The API uses parameterized SQL and reads directly from the shared database
 for the count and lookups.
+
+## Benchmark results
+
+See [RESULTS.md](RESULTS.md) for the full Gatling comparison and pool experiments.

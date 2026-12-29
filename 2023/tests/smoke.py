@@ -48,5 +48,16 @@ class SmokeTest(unittest.TestCase):
         self.assertGreaterEqual(int(body), 1)
 
 
+    def test_literal_search(self):
+        nickname = "lit" + uuid4().hex[:16]
+        person = {"apelido": nickname, "nome": "Straße %_\\ literal",
+                  "nascimento": "2000-01-01", "stack": None}
+        self.assertEqual(request("/pessoas", person)[0], 201)
+        for term in ["STRASSE", "%_\\ literal"]:
+            status, _, body = request("/pessoas?" + urllib.parse.urlencode({"t": term}))
+            self.assertEqual(status, 200)
+            self.assertIn(nickname, [row["apelido"] for row in json.loads(body)])
+
+
 if __name__ == "__main__":
     unittest.main()

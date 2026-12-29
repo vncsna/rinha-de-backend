@@ -1,0 +1,19 @@
+{
+  "seconds": 13.34,
+  "workers": 24,
+  "mode": "search",
+  "requests": 157,
+  "requests_per_second": 11.77,
+  "statuses": {
+    "search:200": 157
+  },
+  "latency": {
+    "search": {
+      "count": 157,
+      "mean_ms": 1982.45,
+      "p50_ms": 2095.53,
+      "p95_ms": 3801.66,
+      "p99_ms": 4294.5
+    }
+  }
+}

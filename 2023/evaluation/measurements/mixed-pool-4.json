@@ -1,0 +1,35 @@
+{
+  "seconds": 12.03,
+  "workers": 24,
+  "mode": "mixed",
+  "requests": 3827,
+  "requests_per_second": 318.25,
+  "statuses": {
+    "lookup:200": 958,
+    "search:200": 1958,
+    "create:201": 911
+  },
+  "latency": {
+    "lookup": {
+      "count": 958,
+      "mean_ms": 62.12,
+      "p50_ms": 68.27,
+      "p95_ms": 142.88,
+      "p99_ms": 204.94
+    },
+    "search": {
+      "count": 1958,
+      "mean_ms": 80.95,
+      "p50_ms": 90.53,
+      "p95_ms": 189.15,
+      "p99_ms": 203.6
+    },
+    "create": {
+      "count": 911,
+      "mean_ms": 76.95,
+      "p50_ms": 88.05,
+      "p95_ms": 188.16,
+      "p99_ms": 201.32
+    }
+  }
+}
