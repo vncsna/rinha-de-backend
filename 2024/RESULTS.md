@@ -1,5 +1,12 @@
 # 2024 · Local evaluation
 
+## Insights
+
+Consolidating SQL reduced median run-level mean latency by about 10% and increased
+throughput by 11.7% in the three-run local comparison. All six runs kept
+balances consistent. The official Gatling scenario passed its checks, but
+was not rerun for the consolidation experiment.
+
 ## Environment
 
 Measurements use local Docker Compose stacks. Service limits and image
@@ -81,15 +88,3 @@ comparable with the closed-loop run above.
 
 Raw data: [global stats](evaluation/measurements/official-global.json)
 and [per-operation stats](evaluation/measurements/official-stats.json).
-
-## Reproduce
-
-Start a fresh stack, then run from the repository root
-
-```sh
-python3 2024/evaluation/benchmark.py --port 9999 --workers 8 --seconds 15 \
-  --output 2024/evaluation/measurements/local.json
-```
-
-The benchmark modifies account 1. The recorded run used an isolated
-Compose project mapped to port 19999.

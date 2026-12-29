@@ -1,5 +1,13 @@
 # FastAPI + PostgreSQL performance changelog
 
+## Insights
+
+The strongest observed gain in persisted people came from disabling Nginx
+client keepalive. Two full runs reached 46,041–46,593 records, with higher
+tail latency. Indexed search greatly improved the missing-term workload.
+CPU allocation and connection diagnostics showed substantial run-to-run
+variation, so the local results do not establish a universal optimum.
+
 ## Environment
 
 Measurements use local Docker Compose stacks. Service limits and image
@@ -146,17 +154,6 @@ people and failed 13.4% of checks. It still logged connection-slot warnings.
 The original simulation remains unchanged. Shared connections change the
 client workload, so that run is not an official-workload comparison.
 
-**Reproduce** From `2023/` with port 9999 free and Docker available
-
-```sh
-./evaluation/run-full-comparison.sh
-ALLOCATIONS=90 GATLING_SHARE_CONNECTIONS=1 ./evaluation/run-full-comparison.sh
-```
-
-The runner creates and removes its own disposable Compose project and
-database volume. Reports and service logs are written under
-`evaluation/reports/full-comparison-*/` and ignored by Git.
-
 ## 2026-12-29 · Investigating premature closes
 
 **Change** Added a local diagnostic runner that tags requests with the
@@ -190,20 +187,6 @@ finishes. Its [maintainer discussion](https://community.gatling.io/t/why-j-i-ioe
 explains the error, and the [HTTP protocol reference](https://docs.gatling.io/reference/script/protocols/http/protocol/)
 describes shared connection pools.
 
-**Reproduce** From `2023/` on Linux with Docker and port 9999 free
-
-```sh
-./evaluation/run-close-diagnostic.sh
-GATLING_SHARE_CONNECTIONS=1 ./evaluation/run-close-diagnostic.sh
-NGINX_BACKLOG=4096 ./evaluation/run-close-diagnostic.sh
-python3 evaluation/analyze-close-diagnostic.py evaluation/reports/close-diagnostic-<run-id>
-```
-
-Each run uses and removes a disposable Compose project. Logs and socket
-samples remain under the ignored `evaluation/reports/close-diagnostic-*/`
-directories. Repeat trials before treating the measurements as a stable
-capacity estimate.
-
 ## 2026-12-29 · Server-side keepalive
 
 **Change** Set Nginx's downstream `keepalive_timeout` to `0s`, which closes
@@ -228,42 +211,3 @@ runs support the server-side change for this competition workload. They
 also show substantial latency and run-to-run variation. Disabling
 keepalive increases connection churn, so evaluate the tradeoff for other
 traffic patterns.
-
-**Reproduce** From `2023/` with Docker and port 9999 free
-
-```sh
-./evaluation/run-keepalive-experiment.sh
-```
-
-Set `KEEPALIVE_VALUES="0"` to run only the current setting. The runner
-uses a disposable Compose project and records reports under
-`evaluation/reports/server-keepalive-*/`.
-
-## Reproducing the experiments
-
-Existing databases need the index migration before starting the updated
-API. From `2023/`, using the database's Compose project
-
-```sh
-docker compose exec -T db psql -v ON_ERROR_STOP=1 -U rinha -d rinha < migrations/002-search-index.sql
-```
-
-New volumes initialize the index automatically. To run the controlled
-experiments on an isolated stack, use a free port 9999
-
-```sh
-docker compose -p rinha2023-experiments up --build -d
-docker compose -p rinha2023-experiments exec -T db \
-  psql -v ON_ERROR_STOP=1 -U rinha -d rinha < evaluation/seed.sql
-docker compose -p rinha2023-experiments exec -T db \
-  psql -U rinha -d rinha -c 'ANALYZE pessoas'
-./evaluation/run-experiments.sh
-docker compose -p rinha2023-experiments stop
-```
-
-The script runs indexed search and pool-size tests. The historical scan
-measurement remains in the changelog. The script recreates API and Nginx
-containers between phases and writes
-JSON summaries to `evaluation/reports/`. Stopping preserves the database
-volume. These local measurements share host resources with the load
-generator and are not directly comparable to the competition's EC2 results.

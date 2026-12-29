@@ -1,5 +1,12 @@
 # 2025 · Local evaluation
 
+## Insights
+
+The local payment workload reconciled successfully, including fallback
+when the default processor failed. The official k6 scenario reported one
+HTTP failure and no consistency errors. The local throughput figure was
+rate-capped and does not establish maximum capacity.
+
 ## Environment
 
 Measurements use local Docker Compose stacks. Service limits and image
@@ -58,16 +65,3 @@ drained, so the settled snapshot is the reconciliation result.
 
 Raw data: [k6 summary](evaluation/measurements/official-k6-summary.json)
 and [settled totals](evaluation/measurements/official-settled.json).
-
-## Reproduce
-
-Start both processors and the backend as described in [README](README.md).
-From the repository root
-
-```sh
-python3 2025/evaluation/benchmark.py --port 9999 --workers 8 --rate 10 --seconds 15 \
-  --output 2025/evaluation/measurements/local.json
-```
-
-The recorded run used an isolated Compose project mapped to port 19999.
-The official scenario can also be run as described in the README.

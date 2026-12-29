@@ -1,5 +1,11 @@
 # 2026 · Local evaluation
 
+## Insights
+
+Exhaustive vector search could not sustain the official k6 ramp.
+The bounded local run achieved 25.98 requests/s and 85.53% correct approval
+decisions. The supplied reference checksum mismatch remains unexplained.
+
 ## Environment
 
 Measurements use local Docker Compose stacks. Service limits and image
@@ -52,17 +58,3 @@ is a baseline for demonstrating the need for a faster search method.
 Raw data: [local.json](evaluation/measurements/local.json),
 [official scoring](evaluation/measurements/official-scoring.json) and
 [k6 summary](evaluation/measurements/official-k6-summary.json).
-
-## Reproduce
-
-Start the stack as described in [README](README.md). From the repository root
-
-```sh
-python3 2026/evaluation/benchmark.py --port 9999 --workers 2 --seconds 30 \
-  --output 2026/evaluation/measurements/local.json
-```
-
-For the official scenario, run `k6 run evaluation/test/test.js` from
-`2026/`. The recorded runs used an isolated Compose project mapped to
-port 19999; k6 shared the Nginx container's network namespace to reach
-its internal port 9999. Evaluation payloads were used only for measurement.
