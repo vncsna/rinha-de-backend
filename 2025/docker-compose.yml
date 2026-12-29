@@ -26,7 +26,7 @@ services:
     environment: {POSTGRES_USER: rinha, POSTGRES_PASSWORD: rinha, POSTGRES_DB: rinha}
     volumes:
       - data:/var/lib/postgresql/data
-      - ./schema.sql:/docker-entrypoint-initdb.d/001.sql:ro
+      - ./migrations:/docker-entrypoint-initdb.d:ro
     networks: [internal]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U rinha -d rinha"]

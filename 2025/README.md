@@ -40,3 +40,13 @@ Only one edition can bind port 9999 at a time.
 Official challenge source: https://github.com/zanfranceschi/rinha-de-backend-2025
 
 Measured local results are in [RESULTS.md](RESULTS.md).
+
+## Smoke test
+
+With the stack running, run from this edition’s directory
+
+```sh
+python3 tests/test_smoke.py
+```
+
+Set `BASE_URL` to test another local port. Smoke tests may modify data.
