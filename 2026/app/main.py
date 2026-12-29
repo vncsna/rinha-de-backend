@@ -6,7 +6,7 @@ import numpy as np
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-DATA = Path(__file__).parent / "data"
+DATA = Path(__file__).resolve().parent.parent / "data"
 VECTORS = np.load(DATA / "vectors.npy", mmap_mode="r")
 LABELS = np.load(DATA / "labels.npy", mmap_mode="r")
 RISK = json.loads((DATA / "mcc_risk.json").read_text())

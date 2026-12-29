@@ -11,6 +11,6 @@ WORKDIR /app
 COPY --from=build /usr/local /usr/local
 COPY --from=build /app/data/vectors.npy /app/data/labels.npy ./data/
 COPY data/mcc_risk.json data/normalization.json ./data/
-COPY app.py .
+COPY app ./app
 EXPOSE 8000
-CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
