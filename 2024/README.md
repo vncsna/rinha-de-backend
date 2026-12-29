@@ -34,3 +34,5 @@ Use `docker compose down` to stop the stack. Add `-v` to remove its data.
 Only one edition can bind port 9999 at a time.
 
 Official challenge source: https://github.com/zanfranceschi/rinha-de-backend-2024-q1
+
+Measured local results are in [RESULTS.md](RESULTS.md).
