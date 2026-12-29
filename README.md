@@ -11,12 +11,11 @@ required by the Compose stacks.
 
 ## Editions
 
-| Edition | Challenge | Focus | Results |
-| --- | --- | --- | --- |
-| [2023](2023/README.md) | People API | Inserts, lookups and substring search | [Results](2023/RESULTS.md) |
-| [2024](2024/README.md) | Banking transactions | Concurrent balance updates and consistency | [Results](2024/RESULTS.md) |
-| [2025](2025/README.md) | Payment processing | Asynchronous workers, fallback and reconciliation | [Results](2025/RESULTS.md) |
-| [2026](2026/README.md) | Fraud scoring | Vector search and prediction latency | [Results](2026/RESULTS.md) |
+| Edition | Challenge | Focus |
+| --- | --- | --- |
+| [2023](2023/README.md) | People API | Inserts, lookups and substring search |
+| [2024](2024/README.md) | Banking transactions | Concurrent balance updates and consistency |
+| [2025](2025/README.md) | Payment processing | Asynchronous workers, fallback and reconciliation |
+| [2026](2026/README.md) | Fraud scoring | Vector search and prediction latency |
 
-Each edition includes setup instructions, evaluation resources and a results
-changelog with measured outcomes and limitations.
+Each edition includes setup instructions and evaluation resources.
