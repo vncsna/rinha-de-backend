@@ -38,3 +38,5 @@ from this directory. Add `-v` to either command only to delete its data.
 Only one edition can bind port 9999 at a time.
 
 Official challenge source: https://github.com/zanfranceschi/rinha-de-backend-2025
+
+Measured local results are in [RESULTS.md](RESULTS.md).

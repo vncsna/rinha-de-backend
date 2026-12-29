@@ -1,0 +1,118 @@
+{
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {}
+    },
+    "metrics": {
+        "http_req_sending": {
+            "p(99)": 0.05527927999999998,
+            "count": 15028
+        },
+        "http_req_waiting": {
+            "p(99)": 87.49936036,
+            "count": 15028
+        },
+        "iterations": {
+            "count": 14990,
+            "rate": 245.3374382469436
+        },
+        "data_received": {
+            "count": 2661736,
+            "rate": 43563.94206335335
+        },
+        "transactions_success": {
+            "rate": 245.14103736242305,
+            "count": 14978
+        },
+        "http_reqs": {
+            "count": 15028,
+            "rate": 245.95937438125875
+        },
+        "fallback_total_fee": {
+            "count": 1365.14,
+            "rate": 22.34289195786742
+        },
+        "fallback_total_requests": {
+            "rate": 11.227583898425838,
+            "count": 686
+        },
+        "data_sent": {
+            "count": 3215379,
+            "rate": 52625.27330573845
+        },
+        "default_total_requests": {
+            "count": 6830,
+            "rate": 111.78483677295696
+        },
+        "http_req_duration": {
+            "count": 15028,
+            "p(99)": 87.57313891999999
+        },
+        "http_req_connecting": {
+            "p(99)": 0.2071962299999999,
+            "count": 15028
+        },
+        "payments_inconsistency": {
+            "count": 0,
+            "rate": 0
+        },
+        "http_req_tls_handshaking": {
+            "p(99)": 0,
+            "count": 15028
+        },
+        "http_req_failed": {
+            "passes": 1,
+            "fails": 15027,
+            "value": 0.00006654245408570669
+        },
+        "transactions_failure": {
+            "count": 0,
+            "rate": 0
+        },
+        "default_total_amount": {
+            "count": 135917,
+            "rate": 2224.5182517818434
+        },
+        "default_total_fee": {
+            "count": 9514.19,
+            "rate": 155.71627762472906
+        },
+        "iteration_duration": {
+            "p(99)": 1089.31730503,
+            "count": 14990
+        },
+        "http_req_duration{expected_response:true}": {
+            "p(99)": 87.57344696,
+            "count": 15027
+        },
+        "total_transactions_amount": {
+            "count": 149568.4,
+            "rate": 2447.9471713605176
+        },
+        "http_req_receiving": {
+            "p(99)": 0.13653938,
+            "count": 15028
+        },
+        "vus_max": {
+            "value": 504,
+            "min": 504,
+            "max": 504
+        },
+        "http_req_blocked": {
+            "p(99)": 0.30304486999999974,
+            "count": 15028
+        },
+        "vus": {
+            "min": 9,
+            "max": 499,
+            "value": 87
+        },
+        "fallback_total_amount": {
+            "count": 13651.4,
+            "rate": 223.42891957867417
+        }
+    }
+}

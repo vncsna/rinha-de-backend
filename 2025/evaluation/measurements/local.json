@@ -1,0 +1,33 @@
+{
+  "edition": "2025",
+  "workers": 8,
+  "target_seconds": 15.0,
+  "per_worker_rate_cap": 10.0,
+  "elapsed_seconds": 15.179,
+  "requests": 1172,
+  "requests_per_second": 77.21,
+  "unexpected_responses": 0,
+  "latency_ms": {
+    "mean": 11.79,
+    "p50": 7.19,
+    "p95": 14.75,
+    "p99": 24.19
+  },
+  "by_operation": {
+    "payment": {
+      "count": 932,
+      "statuses": {
+        "202": 932
+      }
+    },
+    "summary": {
+      "count": 240,
+      "statuses": {
+        "200": 240
+      }
+    }
+  },
+  "accepted": 932,
+  "processed": 932,
+  "drain_seconds": 0.508
+}

@@ -1,0 +1,19 @@
+{
+  "fallback_test": {
+    "submitted": 20,
+    "default_delta": 0,
+    "fallback_delta": 20
+  },
+  "default": {
+    "processor_count": 932,
+    "backend_count": 932,
+    "processor_amount": 18546.8,
+    "backend_amount": 18546.8
+  },
+  "fallback": {
+    "processor_count": 20,
+    "backend_count": 20,
+    "processor_amount": 398.0,
+    "backend_amount": 398.0
+  }
+}

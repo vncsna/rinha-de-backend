@@ -1,0 +1,24 @@
+{
+  "backend": {
+    "default": {
+      "totalRequests": 14292,
+      "totalAmount": 284410.8
+    },
+    "fallback": {
+      "totalRequests": 686,
+      "totalAmount": 13651.4
+    }
+  },
+  "default": {
+    "totalAmount": 284410.8,
+    "totalRequests": 14292,
+    "totalFee": 19908.756,
+    "feePerTransaction": 0.07
+  },
+  "fallback": {
+    "totalAmount": 13651.4,
+    "totalRequests": 686,
+    "totalFee": 1365.14,
+    "feePerTransaction": 0.1
+  }
+}
