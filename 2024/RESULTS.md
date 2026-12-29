@@ -13,6 +13,50 @@ Measurements use local Docker Compose stacks. Service limits and image
 versions are recorded in `docker-compose.yml` and `Dockerfile`. The load
 generator shares host resources with the stack.
 
+## 2026-12-29 · Connection pool experiment
+
+Compared pool limits of 2, 4, 6, 10 and 12 connections per API instance.
+Each configuration used two API instances and the standard Compose limits.
+Each ran three repetitions of 15 seconds at 8, 16 and 32 workers, against
+either one account or all five. The workload mixes statements, credits and
+debits. Each pool size started with a fresh database and ran the smoke test
+first. Scenario order was shuffled with a fixed seed within each pool size.
+
+The table shows median throughput / p95 / p99 across three runs. Throughput
+is in requests per second and latencies are in milliseconds.
+
+| Workers | Accounts | Pool 2 | Pool 4 | Pool 6 | Pool 10 | Pool 12 |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 1 | 423.4 / 71.0 / 78.8 | 472.7 / 64.4 / 77.9 | 423.9 / 75.6 / 82.3 | 344.2 / 80.2 / 87.0 | 543.5 / 60.7 / 74.6 |
+| 8 | 5 | 660.4 / 53.1 / 64.4 | 480.9 / 67.7 / 78.5 | 561.7 / 70.7 / 78.6 | 498.9 / 68.2 / 76.5 | 462.6 / 75.0 / 79.2 |
+| 16 | 1 | 426.4 / 92.0 / 114.8 | 556.6 / 81.2 / 95.2 | 630.3 / 82.0 / 95.9 | 553.6 / 83.1 / 97.3 | 525.5 / 90.6 / 100.1 |
+| 16 | 5 | 652.5 / 77.3 / 86.1 | 514.0 / 87.2 / 97.2 | 627.5 / 84.1 / 92.5 | 618.9 / 84.9 / 91.3 | 497.5 / 86.3 / 92.5 |
+| 32 | 1 | 390.4 / 194.3 / 238.3 | 622.6 / 149.5 / 190.8 | 702.5 / 125.2 / 185.9 | 593.0 / 161.2 / 276.4 | 546.9 / 135.9 / 185.7 |
+| 32 | 5 | 400.9 / 194.7 / 262.1 | 552.9 / 178.1 / 203.8 | 608.8 / 179.2 / 207.5 | 628.1 / 174.5 / 195.8 | 786.8 / 96.6 / 158.6 |
+
+All 90 runs reported zero unexpected responses and consistent balances.
+Pool 6 performed well with a single hot account at higher concurrency, while
+pool 12 led the 32-worker, five-account scenario. Pool 2 performed well in
+some lower-concurrency scenarios and degraded at 32 workers. There is no
+consistent winner, so the default remains 6.
+
+These are closed-loop measurements with shared host resources. Pool sizes
+ran in fixed order, and data accumulated across scenarios within each pool
+size. The workload favors debits, so overdraft rejections contribute to the
+request mix. Repeat with balanced transactions and the official simulation
+before choosing a production setting.
+
+Raw data is in [pool-sizes.json](evaluation/measurements/pool-sizes.json).
+Reproduce the matrix from the repository root with
+
+```sh
+python3 2024/evaluation/benchmark-pools.py --seconds 15 --repeats 3 \
+  --output 2024/evaluation/measurements/pool-sizes.json
+```
+
+The script creates and removes its own Compose project and database volume.
+Set `DB_POOL_SIZE` to override the default for a regular Compose run.
+
 ## 2026-12-29 · SQL consolidation experiment
 
 The transaction endpoint now updates the balance and inserts the ledger entry

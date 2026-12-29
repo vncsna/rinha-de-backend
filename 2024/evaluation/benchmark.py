@@ -14,6 +14,7 @@ parser.add_argument("--port", type=int, default=9999)
 parser.add_argument("--seconds", type=float, default=12)
 parser.add_argument("--workers", type=int, default=4)
 parser.add_argument("--rate", type=float, default=0, help="Requests/s per worker, 0 for unlimited")
+parser.add_argument("--accounts", type=int, choices=(1, 5), default=1)
 parser.add_argument("--output", type=Path, required=True)
 args = parser.parse_args()
 if args.workers < 1 or args.seconds <= 0 or args.rate < 0:
@@ -41,31 +42,41 @@ EDITION = "2024"
 
 
 def workload(worker_id, i):
+    account = 1 if args.accounts == 1 else (worker_id + i) % 5 + 1
     if i % 4 == 0:
-        return "GET", "/clientes/1/extrato", None, "statement", None
+        return "GET", f"/clientes/{account}/extrato", None, "statement", account
     kind = "c" if (i + worker_id) % 3 == 0 else "d"
-    return "POST", "/clientes/1/transacoes", {
+    return "POST", f"/clientes/{account}/transacoes", {
         "valor": 1, "tipo": kind, "descricao": "bench"
-    }, kind, None
+    }, kind, account
 
 
 def check(kind, status, data, expected):
-    good = status in ((200, 422) if kind in ("c", "d") else (200,))
+    good = status in ((200, 422) if kind == "d" else (200,))
     delta = (1 if kind == "c" else -1) if status == 200 and kind in ("c", "d") else None
     return good, delta
 
 
 def setup():
-    status, data = request("GET", "/clientes/1/extrato")
-    assert status == 200
-    return json.loads(data)["saldo"]["total"]
+    balances = {}
+    for account in range(1, args.accounts + 1):
+        status, data = request("GET", f"/clientes/{account}/extrato")
+        assert status == 200
+        balances[account] = json.loads(data)["saldo"]["total"]
+    return balances
 
 
 def finish():
-    status, data = request("GET", "/clientes/1/extrato")
-    assert status == 200
-    expected = initial + sum(r[4] for r in records if r[4] is not None)
-    result["balance_consistent"] = json.loads(data)["saldo"]["total"] == expected
+    expected = initial.copy()
+    for _, _, _, _, delta, account in records:
+        if delta is not None:
+            expected[account] += delta
+    consistent = True
+    for account, balance in expected.items():
+        status, data = request("GET", f"/clientes/{account}/extrato")
+        assert status == 200
+        consistent &= json.loads(data)["saldo"]["total"] == balance
+    result["balance_consistent"] = consistent
 
 
 def worker(worker_id):
@@ -79,17 +90,17 @@ def worker(worker_id):
             if time.monotonic() >= start + args.seconds:
                 break
             next_request = max(next_request + 1 / args.rate, time.monotonic())
-        method, path, body, kind, expected = workload(worker_id, i)
+        method, path, body, kind, account = workload(worker_id, i)
         before = time.perf_counter()
         status, good, detail = 0, False, None
         try:
             status, data = request(method, path, body)
-            good, detail = check(kind, status, data, expected)
+            good, detail = check(kind, status, data, None)
         except (OSError, ValueError, KeyError, http.client.HTTPException):
             good = False
         ms = (time.perf_counter() - before) * 1000
         with lock:
-            records.append((kind, status, good, ms, detail))
+            records.append((kind, status, good, ms, detail, account))
         i += 1
 
 
@@ -108,6 +119,7 @@ for kind, status, *_ in records:
     counts[kind][status] += 1
 result = {
     "edition": EDITION,
+    "accounts": args.accounts,
     "workers": args.workers,
     "target_seconds": args.seconds,
     "per_worker_rate_cap": args.rate,

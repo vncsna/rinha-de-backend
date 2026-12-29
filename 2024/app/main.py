@@ -7,7 +7,8 @@ from pydantic import BaseModel, StrictInt, StrictStr
 
 @asynccontextmanager
 async def lifespan(app):
-    app.state.pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], min_size=1, max_size=6)
+    pool_size = int(os.getenv("DB_POOL_SIZE", "6"))
+    app.state.pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], min_size=1, max_size=pool_size)
     yield
     await app.state.pool.close()
 
