@@ -11,11 +11,11 @@ required by the Compose stacks.
 
 ## Editions
 
-| Edition | Challenge | Focus |
+| Challenge | Solution | Focus |
 | --- | --- | --- |
-| [2023](2023/README.md) | People API | Inserts, lookups and substring search |
-| [2024](2024/README.md) | Banking transactions | Concurrent balance updates and consistency |
-| [2025](2025/README.md) | Payment processing | Asynchronous workers, fallback and reconciliation |
-| [2026](2026/README.md) | Fraud scoring | Vector search and prediction latency |
+| [2023](https://github.com/zanfranceschi/rinha-de-backend-2023-q3) | [People API](2023/README.md) | Inserts, lookups and substring search |
+| [2024](https://github.com/zanfranceschi/rinha-de-backend-2024-q1) | [Banking transactions](2024/README.md) | Concurrent balance updates and consistency |
+| [2025](https://github.com/zanfranceschi/rinha-de-backend-2025) | [Payment processing](2025/README.md) | Asynchronous workers, fallback and reconciliation |
+| [2026](https://github.com/zanfranceschi/rinha-de-backend-2026) | [Fraud scoring](2026/README.md) | Vector search and prediction latency |
 
 Each edition includes setup instructions and evaluation resources.
