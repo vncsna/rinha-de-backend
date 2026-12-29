@@ -17,7 +17,7 @@ curl http://localhost:9999/clientes/1/extrato
 The conditional UPDATE locks the account row and checks the overdraft limit.
 The ledger insert commits in the same transaction. Statements use a
 repeatable-read snapshot and return the latest ten entries. Five accounts
-are initialized by `schema.sql` on a fresh volume.
+are initialized by `migrations/` on a fresh volume.
 
 ## Evaluation
 
@@ -36,3 +36,13 @@ Only one edition can bind port 9999 at a time.
 Official challenge source: https://github.com/zanfranceschi/rinha-de-backend-2024-q1
 
 Measured local results are in [RESULTS.md](RESULTS.md).
+
+## Smoke test
+
+With the stack running, run from this edition’s directory
+
+```sh
+python3 tests/test_smoke.py
+```
+
+Set `BASE_URL` to test another local port. Smoke tests may modify data.

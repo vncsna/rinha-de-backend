@@ -1,5 +1,11 @@
 # 2024 · Local evaluation
 
+## Environment
+
+Measurements use local Docker Compose stacks. Service limits and image
+versions are recorded in `docker-compose.yml` and `Dockerfile`. The load
+generator shares host resources with the stack.
+
 ## 2026-12-29 · Concurrent banking baseline
 
 Built the Compose stack with two FastAPI instances, Nginx and PostgreSQL.
