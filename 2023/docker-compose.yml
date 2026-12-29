@@ -9,7 +9,7 @@ x-api: &api
   deploy:
     resources:
       limits:
-        cpus: "0.30"
+        cpus: "${API_CPU_LIMIT:-0.30}"
         memory: 512M
 
 services:
@@ -52,7 +52,7 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "0.75"
+          cpus: "${DB_CPU_LIMIT:-0.75}"
           memory: 1792M
 volumes:
   postgres-data:
