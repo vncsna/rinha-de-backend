@@ -69,7 +69,7 @@ PYCONFIG
     done
   ) > "$OUT/$variant/resources.log" &
   SAMPLER=$!
-  docker run --rm --network host \
+  docker run --rm --network host --ulimit nofile=16384:16384 \
     -v "$OUT/$variant/simulations:/simulations:ro" \
     -v "$ROOT/evaluation/stress-test/user-files/resources:/resources:ro" \
     -v "$OUT/$variant/report:/results" gerritforge/gatling:3.9.5 \
