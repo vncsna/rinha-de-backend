@@ -1,5 +1,11 @@
 # FastAPI + PostgreSQL performance changelog
 
+## Environment
+
+Measurements use local Docker Compose stacks. Service limits and image
+versions are recorded in `docker-compose.yml` and `Dockerfile`. The load
+generator shares host resources with the stack.
+
 ## 2026-12-29 · Baseline
 
 Ran the original Gatling simulation against the initial Compose stack.

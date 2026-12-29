@@ -63,3 +63,13 @@ for the count and lookups.
 ## Benchmark results
 
 See [RESULTS.md](RESULTS.md) for the full Gatling comparison and pool experiments.
+
+## Smoke test
+
+With the stack running, run from this edition’s directory
+
+```sh
+python3 tests/test_smoke.py
+```
+
+Set `BASE_URL` to test another local port. Smoke tests may modify data.
