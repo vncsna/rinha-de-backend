@@ -32,8 +32,8 @@ The Nginx change was not benchmarked in isolation.
 
 **Change** Added a `pg_trgm` GIN index over case-folded search fields.
 Queries verify matches within individual fields. Terms shorter than three
-characters still use a scan. `SEARCH_INDEX_ENABLED=0` switches off the
-indexed query for comparison.
+characters still use a scan. The scan comparison below used a temporary
+benchmark switch, which has since been removed.
 
 **Observed effect** In the controlled search experiment, throughput rose
 from 11.77 to 799.99 requests/s.
@@ -122,7 +122,9 @@ docker compose -p rinha2023-experiments exec -T db \
 docker compose -p rinha2023-experiments stop
 ```
 
-The script recreates API and Nginx containers between phases and writes
+The script runs indexed search and pool-size tests. The historical scan
+measurement remains in the changelog. The script recreates API and Nginx
+containers between phases and writes
 JSON summaries to `evaluation/reports/`. Stopping preserves the database
 volume. These local measurements share host resources with the load
 generator and are not directly comparable to the competition's EC2 results.

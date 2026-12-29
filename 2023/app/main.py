@@ -92,7 +92,7 @@ async def search_people(request: Request):
     exact = """EXISTS (SELECT 1 FROM unnest(busca) AS field(value)
                         WHERE strpos(field.value, $1) > 0)"""
     async with request.app.state.pool.acquire() as connection:
-        if os.getenv("SEARCH_INDEX_ENABLED", "1") == "1" and len(folded) >= 3:
+        if len(folded) >= 3:
             escape = chr(92)
             escaped = folded.replace(escape, escape * 2).replace("%", escape + "%").replace("_", escape + "_")
             rows = await connection.fetch(
