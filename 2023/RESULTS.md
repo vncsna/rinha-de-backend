@@ -100,6 +100,57 @@ The full HTML report is in
 `evaluation/reports/rinhabackendsimulation-20261229175605620/index.html`.
 Generated reports are ignored by Git.
 
+## 2026-12-29 · Connection limits and CPU allocation
+
+**Change** Captured API logs during a full control run. Both API instances
+reported `Too many open files`, and Nginx reported exhausted connection
+slots. Raised the API nofile limits to 16,384, Nginx nofile to 32,768 and
+worker connections to 16,384. Set Nginx's idle keepalive timeout to 5 seconds.
+
+**Observed effect** The first full comparison after these changes logged
+zero API open-file errors. Nginx still reported connection-slot exhaustion
+in the 0.90 CPU run. Raising the Gatling container's nofile limit to 16,384
+also left premature closes in the 0.75 run. The remaining closes have no
+confirmed single cause.
+
+## 2026-12-29 · PostgreSQL CPU comparison
+
+**Change** Made API and database CPU limits configurable with
+`API_CPU_LIMIT` and `DB_CPU_LIMIT`. Tested 0.75 CPU for PostgreSQL and
+0.30 per API against 0.90 for PostgreSQL and 0.225 per API. Nginx retained
+0.15 CPU in both cases.
+
+**Observed effect** The full original simulation produced these results with
+the increased connection limits and Gatling nofile set to 16,384.
+
+| Metric | DB 0.75 | DB 0.90 |
+| --- | ---: | ---: |
+| Persisted people | 39,339 | 32,364 |
+| Requests | 107,746 | 100,725 |
+| Failed checks | 10,500 (9.7%) | 23,536 (23.4%) |
+| Mean latency | 216 ms | 7,186 ms |
+| p99 latency | 2,143 ms | 52,959 ms |
+
+The 0.90 run logged 21,668 Nginx connection-slot warnings. The 0.75 run
+logged none. We kept the 0.75 default. Each allocation ran once, so this
+does not establish a stable CPU optimum.
+
+A diagnostic 0.90 run with Gatling's shared connections persisted 38,225
+people and failed 13.4% of checks. It still logged connection-slot warnings.
+The original simulation remains unchanged. Shared connections change the
+client workload, so that run is not an official-workload comparison.
+
+**Reproduce** From `2023/` with port 9999 free and Docker available
+
+```sh
+./evaluation/run-full-comparison.sh
+ALLOCATIONS=90 GATLING_SHARE_CONNECTIONS=1 ./evaluation/run-full-comparison.sh
+```
+
+The runner creates and removes its own disposable Compose project and
+database volume. Reports and service logs are written under
+`evaluation/reports/full-comparison-*/` and ignored by Git.
+
 ## Reproducing the experiments
 
 Existing databases need the index migration before starting the updated
