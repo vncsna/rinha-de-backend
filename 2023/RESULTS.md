@@ -211,3 +211,86 @@ runs support the server-side change for this competition workload. They
 also show substantial latency and run-to-run variation. Disabling
 keepalive increases connection churn, so evaluate the tradeoff for other
 traffic patterns.
+
+## 2026-12-29 · Event loop experiment
+
+**Change tested** Installed uvloop 0.21.0 and made Uvicorn's loop
+configurable with `UVICORN_LOOP`. Compared `asyncio` and `uvloop` using an
+isolated Compose project, fresh database, 0.75 PostgreSQL CPU, 0.30 API CPU
+and pool size 8. Each mode ran three repetitions alternating order, with
+three shuffled 12-second mixed scenarios at 8, 16 and 32 workers. The smoke
+test passed against every stack.
+
+The bounded benchmark targets `api1` directly. Nginx's client
+`keepalive_timeout 0s` closes persistent client connections, so including it
+would confound the event-loop comparison. A separate full Gatling comparison
+follows below.
+
+**Observed effect** `uvloop` had lower median throughput at 8 and 16 workers
+and higher throughput at 32 workers. Latency followed the same pattern. Both
+modes returned expected statuses with no unexpected responses. Results vary
+with load and the load generator shares host resources, so this does not
+establish a universal optimum.
+
+| Workers | Loop | Requests/s | Mean | Search p95 | Search p99 | Create p95 | Create p99 |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | asyncio | 405.7 | 19.7 ms | 87.2 ms | 91.7 ms | 79.2 ms | 86.3 ms |
+| 8 | uvloop | 368.0 | 21.7 ms | 88.5 ms | 93.5 ms | 81.8 ms | 88.4 ms |
+| 16 | asyncio | 399.1 | 40.1 ms | 97.4 ms | 104.7 ms | 92.5 ms | 101.9 ms |
+| 16 | uvloop | 375.7 | 42.5 ms | 97.8 ms | 105.4 ms | 94.3 ms | 100.0 ms |
+| 32 | asyncio | 545.7 | 58.6 ms | 109.8 ms | 198.1 ms | 113.0 ms | 212.9 ms |
+| 32 | uvloop | 591.9 | 53.9 ms | 111.1 ms | 197.0 ms | 110.3 ms | 201.0 ms |
+
+Values are medians across three repetitions. Mean latency is weighted across
+request kinds; p95 and p99 are shown for search and create separately. Raw
+runs are in [uvloop.json](evaluation/measurements/uvloop.json).
+
+**Reproduce** From `2023/` with Docker and port 9999 free
+
+```sh
+python3 evaluation/benchmark-loops.py --seconds 12 --repeats 3 \
+  --output evaluation/measurements/uvloop.json
+```
+
+The runner creates and removes disposable Compose projects and databases per
+mode. Set `UVICORN_LOOP=asyncio` to run the main stack with the standard loop.
+
+### Full Gatling comparison
+
+**Change tested** Ran the unchanged original Gatling simulation with
+`UVICORN_LOOP` alternating as `asyncio, uvloop, uvloop, asyncio` and then
+`uvloop, asyncio`. Each run used a fresh database, 0.75 PostgreSQL CPU,
+0.30 API CPU, pool size 8, current Nginx settings, and a smoke-test record
+before load. No other change differed between runs.
+
+**Observed effect** One uvloop run logged 1,932 Nginx connection-slot
+warnings and failed 3,698 checks. The other five runs logged zero Nginx
+connection-slot warnings and zero API open-file errors. Among the clean
+runs, persisted people (46,569–46,581) and request counts
+(114,973–114,999) were effectively identical. Latency varied widely for both
+loops, overlapping across runs. The official simulation showed no clear
+throughput or tail-latency advantage for uvloop.
+
+| Run | Loop | Persisted | Requests | Failed | Mean | p50 | p95 | p99 | Nginx warnings |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | asyncio | 46,569 | 114,973 | 0 | 88 ms | 22 ms | 445 ms | 744 ms | 0 |
+| 2 | uvloop | 44,730 | 113,109 | 3,698 | 2,975 ms | 65 ms | 19,168 ms | 39,061 ms | 1,932 |
+| 3 | uvloop | 46,575 | 114,986 | 0 | 176 ms | 16 ms | 912 ms | 1,789 ms | 0 |
+| 4 | asyncio | 46,577 | 114,991 | 0 | 1,619 ms | 24 ms | 13,148 ms | 14,329 ms | 0 |
+| 5 | uvloop | 46,577 | 114,991 | 0 | 358 ms | 4 ms | 2,229 ms | 5,192 ms | 0 |
+| 6 | asyncio | 46,581 | 114,999 | 0 | 554 ms | 7 ms | 4,633 ms | 5,343 ms | 0 |
+
+**Decision** We kept `uvloop` as the default and left `asyncio` selectable
+with `UVICORN_LOOP=asyncio`. The full simulation showed near-equivalent
+results, while the bounded benchmark favored uvloop at higher concurrency.
+Raw summaries are in
+[loop-gatling.json](evaluation/measurements/loop-gatling.json).
+
+**Reproduce** From `2023/` with Docker and port 9999 free
+
+```sh
+./evaluation/run-loop-experiment.sh
+LOOP_VARIANTS="uvloop asyncio" ./evaluation/run-loop-experiment.sh
+```
+
+The runner uses disposable Compose projects and databases for each run.

@@ -19,14 +19,17 @@ def main():
     parser.add_argument("--seconds", type=float, default=12)
     parser.add_argument("--workers", type=int, default=24)
     parser.add_argument("--mode", choices=["search", "mixed"], default="mixed")
+    parser.add_argument("--port", type=int, default=9999)
     args = parser.parse_args()
+    if args.seconds <= 0 or args.workers < 1:
+        parser.error("seconds and workers must be positive")
     run = uuid.uuid4().hex[:12]
     deadline = time.monotonic() + args.seconds
     barrier = threading.Barrier(args.workers)
 
     def worker(index):
         rng = random.Random(index)
-        conn = http.client.HTTPConnection("localhost", 9999, timeout=10)
+        conn = http.client.HTTPConnection("127.0.0.1", args.port, timeout=10)
         times, statuses = defaultdict(list), Counter()
         n = 0
         barrier.wait()

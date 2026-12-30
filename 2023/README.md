@@ -26,8 +26,9 @@ curl http://localhost:9999/contagem-pessoas
 
 Use the `Location` response header from the POST for `GET /pessoas/{id}`.
 The unique constraint on `apelido` handles simultaneous inserts across
-instances. Each process has its own asyncpg connection pool (8 connections
-maximum by default). Search uses a trigram index over case-folded fields and verifies matches
+instances. Each process runs Uvicorn on `uvloop` by default (set
+`UVICORN_LOOP=asyncio` to compare) and has its own asyncpg connection pool
+(8 connections maximum by default). Search uses a trigram index over case-folded fields and verifies matches
 within individual fields, limited to 50 rows. Terms shorter than three
 characters use a scan. See [RESULTS.md](RESULTS.md) for benchmarks and
 index migration instructions.

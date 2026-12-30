@@ -1,0 +1,104 @@
+[
+  {
+    "run": 1,
+    "loop": "asyncio",
+    "persisted": 46569,
+    "requests": {
+      "total": 114973,
+      "ok": 114973,
+      "ko": 0
+    },
+    "failed_pct": 0.0,
+    "mean_ms": 88,
+    "p50_ms": 22,
+    "p95_ms": 445,
+    "p99_ms": 744,
+    "nginx_slot_warnings": 0,
+    "api_open_file_errors": 0
+  },
+  {
+    "run": 2,
+    "loop": "uvloop",
+    "persisted": 44730,
+    "requests": {
+      "total": 113109,
+      "ok": 109411,
+      "ko": 3698
+    },
+    "failed_pct": 3.27,
+    "mean_ms": 2975,
+    "p50_ms": 65,
+    "p95_ms": 19168,
+    "p99_ms": 39061,
+    "nginx_slot_warnings": 1932,
+    "api_open_file_errors": 0
+  },
+  {
+    "run": 3,
+    "loop": "uvloop",
+    "persisted": 46575,
+    "requests": {
+      "total": 114986,
+      "ok": 114986,
+      "ko": 0
+    },
+    "failed_pct": 0.0,
+    "mean_ms": 176,
+    "p50_ms": 16,
+    "p95_ms": 912,
+    "p99_ms": 1789,
+    "nginx_slot_warnings": 0,
+    "api_open_file_errors": 0
+  },
+  {
+    "run": 4,
+    "loop": "asyncio",
+    "persisted": 46577,
+    "requests": {
+      "total": 114991,
+      "ok": 114991,
+      "ko": 0
+    },
+    "failed_pct": 0.0,
+    "mean_ms": 1619,
+    "p50_ms": 24,
+    "p95_ms": 13148,
+    "p99_ms": 14329,
+    "nginx_slot_warnings": 0,
+    "api_open_file_errors": 0
+  },
+  {
+    "run": 5,
+    "loop": "uvloop",
+    "persisted": 46577,
+    "requests": {
+      "total": 114991,
+      "ok": 114991,
+      "ko": 0
+    },
+    "failed_pct": 0.0,
+    "mean_ms": 358,
+    "p50_ms": 4,
+    "p95_ms": 2229,
+    "p99_ms": 5192,
+    "nginx_slot_warnings": 0,
+    "api_open_file_errors": 0
+  },
+  {
+    "run": 6,
+    "loop": "asyncio",
+    "persisted": 46581,
+    "requests": {
+      "total": 114999,
+      "ok": 114999,
+      "ko": 0
+    },
+    "failed_pct": 0.0,
+    "mean_ms": 554,
+    "p50_ms": 7,
+    "p95_ms": 4633,
+    "p99_ms": 5343,
+    "nginx_slot_warnings": 0,
+    "api_open_file_errors": 0
+  }
+]

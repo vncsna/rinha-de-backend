@@ -1,0 +1,668 @@
+[
+  {
+    "loop": "asyncio",
+    "repeat": 1,
+    "seconds": 12.01,
+    "workers": 32,
+    "mode": "mixed",
+    "requests": 6555,
+    "requests_per_second": 545.73,
+    "statuses": {
+      "lookup:404": 1641,
+      "search:200": 3312,
+      "create:201": 1602
+    },
+    "latency": {
+      "lookup": {
+        "count": 1641,
+        "mean_ms": 53.64,
+        "p50_ms": 23.43,
+        "p95_ms": 105.8,
+        "p99_ms": 193.79
+      },
+      "search": {
+        "count": 3312,
+        "mean_ms": 59.09,
+        "p50_ms": 79.61,
+        "p95_ms": 108.49,
+        "p99_ms": 198.1
+      },
+      "create": {
+        "count": 1602,
+        "mean_ms": 62.57,
+        "p50_ms": 81.38,
+        "p95_ms": 112.97,
+        "p99_ms": 212.86
+      }
+    }
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 1,
+    "seconds": 12.0,
+    "workers": 8,
+    "mode": "mixed",
+    "requests": 4909,
+    "requests_per_second": 408.92,
+    "statuses": {
+      "lookup:404": 1216,
+      "search:200": 2478,
+      "create:201": 1215
+    },
+    "latency": {
+      "lookup": {
+        "count": 1216,
+        "mean_ms": 8.1,
+        "p50_ms": 3.23,
+        "p95_ms": 71.98,
+        "p99_ms": 76.76
+      },
+      "search": {
+        "count": 2478,
+        "mean_ms": 26.02,
+        "p50_ms": 7.14,
+        "p95_ms": 85.57,
+        "p99_ms": 91.02
+      },
+      "create": {
+        "count": 1215,
+        "mean_ms": 17.76,
+        "p50_ms": 5.88,
+        "p95_ms": 78.22,
+        "p99_ms": 86.3
+      }
+    }
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 1,
+    "seconds": 12.02,
+    "workers": 16,
+    "mode": "mixed",
+    "requests": 3396,
+    "requests_per_second": 282.53,
+    "statuses": {
+      "lookup:404": 865,
+      "search:200": 1725,
+      "create:201": 806
+    },
+    "latency": {
+      "lookup": {
+        "count": 865,
+        "mean_ms": 38.16,
+        "p50_ms": 11.06,
+        "p95_ms": 95.21,
+        "p99_ms": 101.36
+      },
+      "search": {
+        "count": 1725,
+        "mean_ms": 70.49,
+        "p50_ms": 90.18,
+        "p95_ms": 103.61,
+        "p99_ms": 186.2
+      },
+      "create": {
+        "count": 806,
+        "mean_ms": 46.54,
+        "p50_ms": 14.48,
+        "p95_ms": 97.79,
+        "p99_ms": 107.37
+      }
+    }
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 1,
+    "seconds": 12.06,
+    "workers": 32,
+    "mode": "mixed",
+    "requests": 7140,
+    "requests_per_second": 591.9,
+    "statuses": {
+      "lookup:404": 1797,
+      "search:200": 3609,
+      "create:201": 1734
+    },
+    "latency": {
+      "lookup": {
+        "count": 1797,
+        "mean_ms": 48.61,
+        "p50_ms": 18.85,
+        "p95_ms": 105.92,
+        "p99_ms": 198.28
+      },
+      "search": {
+        "count": 3609,
+        "mean_ms": 52.97,
+        "p50_ms": 24.36,
+        "p95_ms": 111.14,
+        "p99_ms": 196.97
+      },
+      "create": {
+        "count": 1734,
+        "mean_ms": 61.3,
+        "p50_ms": 79.34,
+        "p95_ms": 109.78,
+        "p99_ms": 199.51
+      }
+    }
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 1,
+    "seconds": 12.05,
+    "workers": 8,
+    "mode": "mixed",
+    "requests": 4433,
+    "requests_per_second": 367.97,
+    "statuses": {
+      "lookup:404": 1100,
+      "search:200": 2251,
+      "create:201": 1082
+    },
+    "latency": {
+      "lookup": {
+        "count": 1100,
+        "mean_ms": 8.79,
+        "p50_ms": 3.41,
+        "p95_ms": 70.33,
+        "p99_ms": 81.42
+      },
+      "search": {
+        "count": 2251,
+        "mean_ms": 28.98,
+        "p50_ms": 8.14,
+        "p95_ms": 88.2,
+        "p99_ms": 93.5
+      },
+      "create": {
+        "count": 1082,
+        "mean_ms": 19.71,
+        "p50_ms": 6.37,
+        "p95_ms": 80.04,
+        "p99_ms": 88.09
+      }
+    }
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 1,
+    "seconds": 12.04,
+    "workers": 16,
+    "mode": "mixed",
+    "requests": 3602,
+    "requests_per_second": 299.21,
+    "statuses": {
+      "lookup:404": 923,
+      "search:200": 1822,
+      "create:201": 857
+    },
+    "latency": {
+      "lookup": {
+        "count": 923,
+        "mean_ms": 34.95,
+        "p50_ms": 9.56,
+        "p95_ms": 94.24,
+        "p99_ms": 99.1
+      },
+      "search": {
+        "count": 1822,
+        "mean_ms": 65.5,
+        "p50_ms": 88.9,
+        "p95_ms": 102.31,
+        "p99_ms": 181.68
+      },
+      "create": {
+        "count": 857,
+        "mean_ms": 47.58,
+        "p50_ms": 15.27,
+        "p95_ms": 97.37,
+        "p99_ms": 178.13
+      }
+    }
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 2,
+    "seconds": 12.01,
+    "workers": 16,
+    "mode": "mixed",
+    "requests": 7398,
+    "requests_per_second": 616.08,
+    "statuses": {
+      "lookup:404": 1872,
+      "search:200": 3718,
+      "create:201": 1808
+    },
+    "latency": {
+      "lookup": {
+        "count": 1872,
+        "mean_ms": 22.36,
+        "p50_ms": 6.8,
+        "p95_ms": 81.07,
+        "p99_ms": 87.37
+      },
+      "search": {
+        "count": 3718,
+        "mean_ms": 24.96,
+        "p50_ms": 7.89,
+        "p95_ms": 82.76,
+        "p99_ms": 89.3
+      },
+      "create": {
+        "count": 1808,
+        "mean_ms": 31.67,
+        "p50_ms": 10.04,
+        "p95_ms": 83.5,
+        "p99_ms": 87.52
+      }
+    }
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 2,
+    "seconds": 12.03,
+    "workers": 8,
+    "mode": "mixed",
+    "requests": 4460,
+    "requests_per_second": 370.84,
+    "statuses": {
+      "lookup:404": 1109,
+      "search:200": 2262,
+      "create:201": 1089
+    },
+    "latency": {
+      "lookup": {
+        "count": 1109,
+        "mean_ms": 8.13,
+        "p50_ms": 3.22,
+        "p95_ms": 71.57,
+        "p99_ms": 79.31
+      },
+      "search": {
+        "count": 2262,
+        "mean_ms": 28.99,
+        "p50_ms": 7.5,
+        "p95_ms": 88.47,
+        "p99_ms": 93.09
+      },
+      "create": {
+        "count": 1089,
+        "mean_ms": 19.74,
+        "p50_ms": 6.01,
+        "p95_ms": 81.76,
+        "p99_ms": 88.44
+      }
+    }
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 2,
+    "seconds": 12.15,
+    "workers": 32,
+    "mode": "mixed",
+    "requests": 3340,
+    "requests_per_second": 274.92,
+    "statuses": {
+      "lookup:404": 808,
+      "search:200": 1716,
+      "create:201": 816
+    },
+    "latency": {
+      "lookup": {
+        "count": 808,
+        "mean_ms": 90.02,
+        "p50_ms": 98.82,
+        "p95_ms": 201.13,
+        "p99_ms": 299.81
+      },
+      "search": {
+        "count": 1716,
+        "mean_ms": 130.61,
+        "p50_ms": 106.01,
+        "p95_ms": 287.84,
+        "p99_ms": 314.44
+      },
+      "create": {
+        "count": 816,
+        "mean_ms": 109.37,
+        "p50_ms": 102.37,
+        "p95_ms": 205.41,
+        "p99_ms": 294.79
+      }
+    }
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 2,
+    "seconds": 12.08,
+    "workers": 16,
+    "mode": "mixed",
+    "requests": 7075,
+    "requests_per_second": 585.77,
+    "statuses": {
+      "lookup:404": 1778,
+      "search:200": 3569,
+      "create:201": 1728
+    },
+    "latency": {
+      "lookup": {
+        "count": 1778,
+        "mean_ms": 24.29,
+        "p50_ms": 7.33,
+        "p95_ms": 81.86,
+        "p99_ms": 86.62
+      },
+      "search": {
+        "count": 3569,
+        "mean_ms": 26.75,
+        "p50_ms": 8.61,
+        "p95_ms": 83.24,
+        "p99_ms": 87.89
+      },
+      "create": {
+        "count": 1728,
+        "mean_ms": 31.45,
+        "p50_ms": 10.02,
+        "p95_ms": 83.67,
+        "p99_ms": 87.68
+      }
+    }
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 2,
+    "seconds": 12.06,
+    "workers": 8,
+    "mode": "mixed",
+    "requests": 4894,
+    "requests_per_second": 405.68,
+    "statuses": {
+      "lookup:404": 1210,
+      "search:200": 2473,
+      "create:201": 1211
+    },
+    "latency": {
+      "lookup": {
+        "count": 1210,
+        "mean_ms": 8.18,
+        "p50_ms": 3.04,
+        "p95_ms": 71.64,
+        "p99_ms": 80.56
+      },
+      "search": {
+        "count": 2473,
+        "mean_ms": 25.85,
+        "p50_ms": 7.16,
+        "p95_ms": 87.17,
+        "p99_ms": 91.69
+      },
+      "create": {
+        "count": 1211,
+        "mean_ms": 18.62,
+        "p50_ms": 5.79,
+        "p95_ms": 79.24,
+        "p99_ms": 85.74
+      }
+    }
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 2,
+    "seconds": 12.14,
+    "workers": 32,
+    "mode": "mixed",
+    "requests": 3248,
+    "requests_per_second": 267.46,
+    "statuses": {
+      "lookup:404": 778,
+      "search:200": 1674,
+      "create:201": 796
+    },
+    "latency": {
+      "lookup": {
+        "count": 778,
+        "mean_ms": 96.06,
+        "p50_ms": 100.26,
+        "p95_ms": 204.0,
+        "p99_ms": 299.4
+      },
+      "search": {
+        "count": 1674,
+        "mean_ms": 134.41,
+        "p50_ms": 107.69,
+        "p95_ms": 289.34,
+        "p99_ms": 384.49
+      },
+      "create": {
+        "count": 796,
+        "mean_ms": 109.07,
+        "p50_ms": 102.92,
+        "p95_ms": 214.2,
+        "p99_ms": 298.31
+      }
+    }
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 3,
+    "seconds": 12.06,
+    "workers": 32,
+    "mode": "mixed",
+    "requests": 6702,
+    "requests_per_second": 555.57,
+    "statuses": {
+      "lookup:404": 1684,
+      "search:200": 3385,
+      "create:201": 1633
+    },
+    "latency": {
+      "lookup": {
+        "count": 1684,
+        "mean_ms": 54.53,
+        "p50_ms": 75.29,
+        "p95_ms": 105.06,
+        "p99_ms": 192.58
+      },
+      "search": {
+        "count": 3385,
+        "mean_ms": 56.96,
+        "p50_ms": 77.14,
+        "p95_ms": 109.77,
+        "p99_ms": 195.43
+      },
+      "create": {
+        "count": 1633,
+        "mean_ms": 61.68,
+        "p50_ms": 81.09,
+        "p95_ms": 110.32,
+        "p99_ms": 200.49
+      }
+    }
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 3,
+    "seconds": 12.04,
+    "workers": 16,
+    "mode": "mixed",
+    "requests": 4806,
+    "requests_per_second": 399.05,
+    "statuses": {
+      "lookup:404": 1201,
+      "search:200": 2440,
+      "create:201": 1165
+    },
+    "latency": {
+      "lookup": {
+        "count": 1201,
+        "mean_ms": 27.62,
+        "p50_ms": 9.28,
+        "p95_ms": 89.6,
+        "p99_ms": 96.71
+      },
+      "search": {
+        "count": 2440,
+        "mean_ms": 47.17,
+        "p50_ms": 17.05,
+        "p95_ms": 97.39,
+        "p99_ms": 104.71
+      },
+      "create": {
+        "count": 1165,
+        "mean_ms": 37.96,
+        "p50_ms": 12.6,
+        "p95_ms": 92.47,
+        "p99_ms": 101.87
+      }
+    }
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 3,
+    "seconds": 12.03,
+    "workers": 8,
+    "mode": "mixed",
+    "requests": 3445,
+    "requests_per_second": 286.26,
+    "statuses": {
+      "lookup:404": 865,
+      "search:200": 1746,
+      "create:201": 834
+    },
+    "latency": {
+      "lookup": {
+        "count": 865,
+        "mean_ms": 8.24,
+        "p50_ms": 3.31,
+        "p95_ms": 75.3,
+        "p99_ms": 85.99
+      },
+      "search": {
+        "count": 1746,
+        "mean_ms": 41.02,
+        "p50_ms": 9.72,
+        "p95_ms": 93.49,
+        "p99_ms": 97.36
+      },
+      "create": {
+        "count": 834,
+        "mean_ms": 20.88,
+        "p50_ms": 5.98,
+        "p95_ms": 85.53,
+        "p99_ms": 90.1
+      }
+    }
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 3,
+    "seconds": 12.07,
+    "workers": 32,
+    "mode": "mixed",
+    "requests": 7364,
+    "requests_per_second": 609.94,
+    "statuses": {
+      "lookup:404": 1864,
+      "search:200": 3721,
+      "create:201": 1779
+    },
+    "latency": {
+      "lookup": {
+        "count": 1864,
+        "mean_ms": 47.77,
+        "p50_ms": 16.98,
+        "p95_ms": 106.48,
+        "p99_ms": 196.97
+      },
+      "search": {
+        "count": 3721,
+        "mean_ms": 51.55,
+        "p50_ms": 21.56,
+        "p95_ms": 107.0,
+        "p99_ms": 194.24
+      },
+      "create": {
+        "count": 1779,
+        "mean_ms": 59.02,
+        "p50_ms": 79.34,
+        "p95_ms": 110.27,
+        "p99_ms": 200.98
+      }
+    }
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 3,
+    "seconds": 12.03,
+    "workers": 16,
+    "mode": "mixed",
+    "requests": 4521,
+    "requests_per_second": 375.67,
+    "statuses": {
+      "lookup:404": 1143,
+      "search:200": 2284,
+      "create:201": 1094
+    },
+    "latency": {
+      "lookup": {
+        "count": 1143,
+        "mean_ms": 29.55,
+        "p50_ms": 9.14,
+        "p95_ms": 90.92,
+        "p99_ms": 97.36
+      },
+      "search": {
+        "count": 2284,
+        "mean_ms": 49.62,
+        "p50_ms": 20.82,
+        "p95_ms": 97.84,
+        "p99_ms": 105.36
+      },
+      "create": {
+        "count": 1094,
+        "mean_ms": 41.34,
+        "p50_ms": 12.79,
+        "p95_ms": 94.35,
+        "p99_ms": 99.97
+      }
+    }
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 3,
+    "seconds": 12.04,
+    "workers": 8,
+    "mode": "mixed",
+    "requests": 3374,
+    "requests_per_second": 280.33,
+    "statuses": {
+      "lookup:404": 852,
+      "search:200": 1707,
+      "create:201": 815
+    },
+    "latency": {
+      "lookup": {
+        "count": 852,
+        "mean_ms": 9.18,
+        "p50_ms": 3.28,
+        "p95_ms": 77.9,
+        "p99_ms": 85.95
+      },
+      "search": {
+        "count": 1707,
+        "mean_ms": 41.73,
+        "p50_ms": 10.17,
+        "p95_ms": 93.31,
+        "p99_ms": 97.59
+      },
+      "create": {
+        "count": 815,
+        "mean_ms": 20.99,
+        "p50_ms": 6.09,
+        "p95_ms": 85.02,
+        "p99_ms": 90.24
+      }
+    }
+  }
+]
