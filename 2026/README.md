@@ -5,7 +5,9 @@ Two FastAPI instances behind Nginx expose `GET /ready` and
 archive into compact memory-mapped arrays. Each request is normalized
 into 14 dimensions and compared with the reference vectors using a
 chunked exhaustive Euclidean search. The five nearest labels determine
-the score.
+the score. Uvicorn uses uvloop and h11 by default; set `UVICORN_LOOP=asyncio`
+to compare the standard event loop. `API_CPU_LIMIT` and `NGINX_CPU_LIMIT`
+can override the Compose defaults for experiments.
 
 ## Run
 

@@ -8,6 +8,7 @@ RUN python prepare.py
 
 FROM python:3.12-slim
 WORKDIR /app
+ENV UVICORN_LOOP=uvloop
 COPY --from=build /usr/local /usr/local
 COPY --from=build /app/data/vectors.npy /app/data/labels.npy ./data/
 COPY data/mcc_risk.json data/normalization.json ./data/

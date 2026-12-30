@@ -1,0 +1,188 @@
+[
+  {
+    "loop": "asyncio",
+    "repeat": 1,
+    "edition": "2026",
+    "workers": 2,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.04,
+    "requests": 235,
+    "requests_per_second": 23.41,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 85.28,
+      "p50": 72.76,
+      "p95": 175.38,
+      "p99": 240.41
+    },
+    "by_operation": {
+      "score": {
+        "count": 235,
+        "statuses": {
+          "200": 235
+        }
+      }
+    },
+    "labeled_predictions": 235,
+    "correct_predictions": 194,
+    "false_positives": 20,
+    "false_negatives": 21,
+    "exact_score_matches": 176
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 1,
+    "edition": "2026",
+    "workers": 2,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.086,
+    "requests": 257,
+    "requests_per_second": 25.48,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 78.23,
+      "p50": 69.58,
+      "p95": 162.27,
+      "p99": 167.79
+    },
+    "by_operation": {
+      "score": {
+        "count": 257,
+        "statuses": {
+          "200": 257
+        }
+      }
+    },
+    "labeled_predictions": 257,
+    "correct_predictions": 214,
+    "false_positives": 20,
+    "false_negatives": 23,
+    "exact_score_matches": 191
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 2,
+    "edition": "2026",
+    "workers": 2,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.04,
+    "requests": 258,
+    "requests_per_second": 25.7,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 77.72,
+      "p50": 42.27,
+      "p95": 160.62,
+      "p99": 165.57
+    },
+    "by_operation": {
+      "score": {
+        "count": 258,
+        "statuses": {
+          "200": 258
+        }
+      }
+    },
+    "labeled_predictions": 258,
+    "correct_predictions": 215,
+    "false_positives": 20,
+    "false_negatives": 23,
+    "exact_score_matches": 191
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 2,
+    "edition": "2026",
+    "workers": 2,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.1,
+    "requests": 249,
+    "requests_per_second": 24.65,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 80.76,
+      "p50": 41.79,
+      "p95": 163.2,
+      "p99": 167.35
+    },
+    "by_operation": {
+      "score": {
+        "count": 249,
+        "statuses": {
+          "200": 249
+        }
+      }
+    },
+    "labeled_predictions": 249,
+    "correct_predictions": 206,
+    "false_positives": 20,
+    "false_negatives": 23,
+    "exact_score_matches": 184
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 3,
+    "edition": "2026",
+    "workers": 2,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.162,
+    "requests": 152,
+    "requests_per_second": 14.96,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 133.15,
+      "p50": 115.52,
+      "p95": 181.92,
+      "p99": 193.17
+    },
+    "by_operation": {
+      "score": {
+        "count": 152,
+        "statuses": {
+          "200": 152
+        }
+      }
+    },
+    "labeled_predictions": 152,
+    "correct_predictions": 123,
+    "false_positives": 16,
+    "false_negatives": 13,
+    "exact_score_matches": 110
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 3,
+    "edition": "2026",
+    "workers": 2,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.071,
+    "requests": 252,
+    "requests_per_second": 25.02,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 79.79,
+      "p50": 84.02,
+      "p95": 160.98,
+      "p99": 166.58
+    },
+    "by_operation": {
+      "score": {
+        "count": 252,
+        "statuses": {
+          "200": 252
+        }
+      }
+    },
+    "labeled_predictions": 252,
+    "correct_predictions": 209,
+    "false_positives": 20,
+    "false_negatives": 23,
+    "exact_score_matches": 186
+  }
+]
