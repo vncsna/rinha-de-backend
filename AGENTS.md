@@ -5,6 +5,21 @@
 Explore FastAPI, PostgreSQL and Redis through reproducible Rinha de Backend
 experiments. Redis is appropriate for measured caching or coordination variants.
 
+## Experiment constraints
+
+- Keep the core stack under test: use FastAPI for HTTP services and PostgreSQL
+  for the database (with Redis only for measured caching or coordination
+  variants, not as a replacement system of record). Do not replace FastAPI
+  with another framework or a raw ASGI/WSGI app, and do not move persistence
+  out of PostgreSQL to work around benchmark bottlenecks.
+- Do not weaken PostgreSQL guarantees for performance. Preserve ACID
+  transactions and durability: avoid settings such as `synchronous_commit=off`
+  or `fsync=off`, and avoid `UNLOGGED` tables. Preserve schema integrity:
+  do not drop foreign keys, constraints, or validation checks to save work.
+- Optimize within those technologies: query and schema design, indexes,
+  PostgreSQL settings that keep guarantees intact, FastAPI request/response
+  handling, connection pooling, proxy tuning, and resource allocation.
+
 ## Project structure
 
 - Each year is an independently runnable Compose project.
