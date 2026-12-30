@@ -1,0 +1,109 @@
+[
+  {
+    "run": "gin-20261229184806-115732",
+    "variant": "default",
+    "persisted": 46576,
+    "requests": {
+      "total": 114991,
+      "ok": 114991,
+      "ko": 0
+    },
+    "mean_ms": 2312,
+    "p95_ms": 9831,
+    "p99_ms": 14561,
+    "index_after": {
+      "index_options": null,
+      "index_bytes": 22233088,
+      "pending_pages": 107,
+      "pending_tuples": 312,
+      "index_scans": 8575
+    }
+  },
+  {
+    "run": "gin-20261229184806-115732",
+    "variant": "fastupdate-off",
+    "persisted": 46581,
+    "requests": {
+      "total": 115002,
+      "ok": 115002,
+      "ko": 0
+    },
+    "mean_ms": 106,
+    "p95_ms": 634,
+    "p99_ms": 1571,
+    "index_after": {
+      "index_options": [
+        "fastupdate=off"
+      ],
+      "index_bytes": 17694720,
+      "pending_pages": 0,
+      "pending_tuples": 0,
+      "index_scans": 9150
+    }
+  },
+  {
+    "run": "gin-20261229184806-115732",
+    "variant": "pending-16mb",
+    "persisted": 22150,
+    "requests": {
+      "total": 89919,
+      "ok": 48975,
+      "ko": 40944
+    },
+    "mean_ms": 11593,
+    "p95_ms": 55456,
+    "p99_ms": 60000,
+    "index_after": {
+      "index_options": [
+        "fastupdate=on",
+        "gin_pending_list_limit=16384"
+      ],
+      "index_bytes": 25501696,
+      "pending_pages": 1442,
+      "pending_tuples": 4435,
+      "index_scans": 3284
+    }
+  },
+  {
+    "run": "gin-20261229190049-134915",
+    "variant": "default",
+    "persisted": 44577,
+    "requests": {
+      "total": 112991,
+      "ok": 109444,
+      "ko": 3547
+    },
+    "mean_ms": 4837,
+    "p95_ms": 19291,
+    "p99_ms": 29879,
+    "index_after": {
+      "index_options": null,
+      "index_bytes": 21766144,
+      "pending_pages": 228,
+      "pending_tuples": 701,
+      "index_scans": 7981
+    }
+  },
+  {
+    "run": "gin-20261229190049-134915",
+    "variant": "fastupdate-off",
+    "persisted": 38912,
+    "requests": {
+      "total": 107108,
+      "ok": 92635,
+      "ko": 14473
+    },
+    "mean_ms": 5119,
+    "p95_ms": 32740,
+    "p99_ms": 46775,
+    "index_after": {
+      "index_options": [
+        "fastupdate=off"
+      ],
+      "index_bytes": 14376960,
+      "pending_pages": 0,
+      "pending_tuples": 0,
+      "index_scans": 7508
+    }
+  }
+]

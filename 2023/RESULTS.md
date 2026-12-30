@@ -212,6 +212,46 @@ also show substantial latency and run-to-run variation. Disabling
 keepalive increases connection churn, so evaluate the tradeoff for other
 traffic patterns.
 
+## 2026-12-29 · GIN index tuning
+
+**Change tested** Compared the default GIN settings with
+`fastupdate=off` and `fastupdate=on, gin_pending_list_limit=16384`
+(16 MB). Each run used a fresh database, the original Gatling simulation,
+0.75 PostgreSQL CPU and the current server settings. Repeated default and
+off in reverse order.
+
+**Observed effect** The first off run had much lower p99 latency, with
+essentially the same persisted count. The repeat favored the default.
+We kept the default index settings.
+
+| Run | GIN setting | Persisted people | Failed checks | p99 |
+| --- | --- | ---: | ---: | ---: |
+| 1 | Default | 46,576 | 0 / 114,991 | 14,561 ms |
+| 1 | Fast update off | 46,581 | 0 / 115,002 | 1,571 ms |
+| 1 | Pending list 16 MB | 22,150 | 40,944 / 89,919 | 60,000 ms |
+| 2 | Fast update off | 38,912 | 14,473 / 107,108 | 46,775 ms |
+| 2 | Default | 44,577 | 3,547 / 112,991 | 29,879 ms |
+
+The 16 MB run also logged Nginx connection-slot exhaustion. It ran once,
+so the results cannot attribute its slowdown solely to the index setting.
+With fast update off, the final pending list was empty in both runs.
+The default runs ended with 107 and 228 pending pages. These are snapshots
+at the end of the run, and cleanup can change them over time.
+
+The [raw summaries](evaluation/measurements/gin-tuning.json) include index
+sizes and pending-list counts. The [PostgreSQL GIN guide](https://www.postgresql.org/docs/16/gin-tips.html)
+describes the pending-list tradeoff.
+
+**Reproduce** From `2023/` with Docker and port 9999 free
+
+```sh
+./evaluation/run-gin-experiment.sh
+GIN_VARIANTS="fastupdate-off default" ./evaluation/run-gin-experiment.sh
+```
+
+The runner changes index settings only in disposable benchmark databases.
+Full reports are ignored under `evaluation/reports/gin-*/`.
+
 ## 2026-12-29 · Event loop experiment
 
 **Change tested** Installed uvloop 0.21.0 and made Uvicorn's loop
