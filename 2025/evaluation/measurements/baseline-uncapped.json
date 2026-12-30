@@ -1,0 +1,206 @@
+[
+  {
+    "repeat": 1,
+    "edition": "2025",
+    "workers": 8,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.011,
+    "requests": 3873,
+    "requests_per_second": 386.86,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 20.65,
+      "p50": 7.84,
+      "p95": 70.2,
+      "p99": 73.87
+    },
+    "by_operation": {
+      "payment": {
+        "count": 3096,
+        "statuses": {
+          "202": 3096
+        }
+      },
+      "summary": {
+        "count": 777,
+        "statuses": {
+          "200": 777
+        }
+      }
+    },
+    "accepted": 3096,
+    "processed": 3096,
+    "drain_seconds": 0.002
+  },
+  {
+    "repeat": 1,
+    "edition": "2025",
+    "workers": 16,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.019,
+    "requests": 5554,
+    "requests_per_second": 554.33,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 28.82,
+      "p50": 14.97,
+      "p95": 75.7,
+      "p99": 81.51
+    },
+    "by_operation": {
+      "payment": {
+        "count": 4437,
+        "statuses": {
+          "202": 4437
+        }
+      },
+      "summary": {
+        "count": 1117,
+        "statuses": {
+          "200": 1117
+        }
+      }
+    },
+    "accepted": 4437,
+    "processed": 4437,
+    "drain_seconds": 2.614
+  },
+  {
+    "repeat": 2,
+    "edition": "2025",
+    "workers": 8,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.034,
+    "requests": 3179,
+    "requests_per_second": 316.82,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 25.22,
+      "p50": 9.9,
+      "p95": 77.09,
+      "p99": 83.1
+    },
+    "by_operation": {
+      "payment": {
+        "count": 2540,
+        "statuses": {
+          "202": 2540
+        }
+      },
+      "summary": {
+        "count": 639,
+        "statuses": {
+          "200": 639
+        }
+      }
+    },
+    "accepted": 2540,
+    "processed": 2540,
+    "drain_seconds": 0.508
+  },
+  {
+    "repeat": 2,
+    "edition": "2025",
+    "workers": 16,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.017,
+    "requests": 4843,
+    "requests_per_second": 483.47,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 33.04,
+      "p50": 14.68,
+      "p95": 81.89,
+      "p99": 89.26
+    },
+    "by_operation": {
+      "payment": {
+        "count": 3867,
+        "statuses": {
+          "202": 3867
+        }
+      },
+      "summary": {
+        "count": 976,
+        "statuses": {
+          "200": 976
+        }
+      }
+    },
+    "accepted": 3867,
+    "processed": 3867,
+    "drain_seconds": 6.21
+  },
+  {
+    "repeat": 3,
+    "edition": "2025",
+    "workers": 8,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.014,
+    "requests": 3926,
+    "requests_per_second": 392.07,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 20.38,
+      "p50": 7.62,
+      "p95": 73.63,
+      "p99": 78.81
+    },
+    "by_operation": {
+      "payment": {
+        "count": 3137,
+        "statuses": {
+          "202": 3137
+        }
+      },
+      "summary": {
+        "count": 789,
+        "statuses": {
+          "200": 789
+        }
+      }
+    },
+    "accepted": 3137,
+    "processed": 3137,
+    "drain_seconds": 0.521
+  },
+  {
+    "repeat": 3,
+    "edition": "2025",
+    "workers": 16,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.039,
+    "requests": 5224,
+    "requests_per_second": 520.37,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 30.64,
+      "p50": 21.07,
+      "p95": 74.69,
+      "p99": 85.89
+    },
+    "by_operation": {
+      "payment": {
+        "count": 4174,
+        "statuses": {
+          "202": 4174
+        }
+      },
+      "summary": {
+        "count": 1050,
+        "statuses": {
+          "200": 1050
+        }
+      }
+    },
+    "accepted": 4174,
+    "processed": 4174,
+    "drain_seconds": 2.758
+  }
+]

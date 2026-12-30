@@ -74,7 +74,8 @@ async def worker(app):
 
 @asynccontextmanager
 async def lifespan(app):
-    app.state.pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], min_size=1, max_size=6)
+    pool_size = int(os.getenv("DB_POOL_SIZE", "6"))
+    app.state.pool = await asyncpg.create_pool(os.environ["DATABASE_URL"], min_size=1, max_size=pool_size)
     app.state.http = httpx.AsyncClient(timeout=3, limits=httpx.Limits(max_connections=8))
     tasks = [asyncio.create_task(worker(app)) for _ in range(4)]
     try:

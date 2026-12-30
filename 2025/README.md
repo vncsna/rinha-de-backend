@@ -3,7 +3,10 @@
 Two FastAPI instances accept payments into a PostgreSQL queue. Workers
 claim rows using SKIP LOCKED and send them to the official default or
 fallback processor. The summary counts completed payments using the
-timestamp sent to the processor.
+timestamp sent to the processor. Uvicorn uses uvloop and h11 by default; set
+`UVICORN_LOOP=asyncio` to compare the standard event loop. `DB_POOL_SIZE`,
+`API_CPU_LIMIT`, `NGINX_CPU_LIMIT` and `DB_CPU_LIMIT` can override the Compose
+defaults for experiments.
 
 ## Run
 

@@ -1,0 +1,422 @@
+[
+  {
+    "loop": "asyncio",
+    "repeat": 1,
+    "edition": "2025",
+    "workers": 16,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.04,
+    "requests": 3110,
+    "requests_per_second": 309.75,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 51.56,
+      "p50": 68.72,
+      "p95": 99.02,
+      "p99": 122.23
+    },
+    "by_operation": {
+      "payment": {
+        "count": 2482,
+        "statuses": {
+          "202": 2482
+        }
+      },
+      "summary": {
+        "count": 628,
+        "statuses": {
+          "200": 628
+        }
+      }
+    },
+    "accepted": 2482,
+    "processed": 2482,
+    "drain_seconds": 1.586
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 1,
+    "edition": "2025",
+    "workers": 8,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.021,
+    "requests": 3396,
+    "requests_per_second": 338.88,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 23.57,
+      "p50": 9.25,
+      "p95": 75.86,
+      "p99": 78.72
+    },
+    "by_operation": {
+      "payment": {
+        "count": 2713,
+        "statuses": {
+          "202": 2713
+        }
+      },
+      "summary": {
+        "count": 683,
+        "statuses": {
+          "200": 683
+        }
+      }
+    },
+    "accepted": 2713,
+    "processed": 2713,
+    "drain_seconds": 2.099
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 1,
+    "edition": "2025",
+    "workers": 16,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.016,
+    "requests": 3058,
+    "requests_per_second": 305.3,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 52.32,
+      "p50": 69.34,
+      "p95": 98.79,
+      "p99": 168.56
+    },
+    "by_operation": {
+      "payment": {
+        "count": 2440,
+        "statuses": {
+          "202": 2440
+        }
+      },
+      "summary": {
+        "count": 618,
+        "statuses": {
+          "200": 618
+        }
+      }
+    },
+    "accepted": 2440,
+    "processed": 2440,
+    "drain_seconds": 1.071
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 1,
+    "edition": "2025",
+    "workers": 8,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.026,
+    "requests": 4120,
+    "requests_per_second": 410.93,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 19.43,
+      "p50": 7.62,
+      "p95": 73.6,
+      "p99": 77.08
+    },
+    "by_operation": {
+      "payment": {
+        "count": 3292,
+        "statuses": {
+          "202": 3292
+        }
+      },
+      "summary": {
+        "count": 828,
+        "statuses": {
+          "200": 828
+        }
+      }
+    },
+    "accepted": 3292,
+    "processed": 3292,
+    "drain_seconds": 1.016
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 2,
+    "edition": "2025",
+    "workers": 16,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.016,
+    "requests": 5387,
+    "requests_per_second": 537.81,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 29.71,
+      "p50": 12.77,
+      "p95": 78.47,
+      "p99": 87.05
+    },
+    "by_operation": {
+      "payment": {
+        "count": 4304,
+        "statuses": {
+          "202": 4304
+        }
+      },
+      "summary": {
+        "count": 1083,
+        "statuses": {
+          "200": 1083
+        }
+      }
+    },
+    "accepted": 4304,
+    "processed": 4304,
+    "drain_seconds": 1.083
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 2,
+    "edition": "2025",
+    "workers": 8,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.055,
+    "requests": 4317,
+    "requests_per_second": 429.35,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 18.56,
+      "p50": 6.45,
+      "p95": 59.46,
+      "p99": 67.14
+    },
+    "by_operation": {
+      "payment": {
+        "count": 3450,
+        "statuses": {
+          "202": 3450
+        }
+      },
+      "summary": {
+        "count": 867,
+        "statuses": {
+          "200": 867
+        }
+      }
+    },
+    "accepted": 3450,
+    "processed": 3450,
+    "drain_seconds": 0.006
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 2,
+    "edition": "2025",
+    "workers": 16,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.02,
+    "requests": 5698,
+    "requests_per_second": 568.69,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 28.1,
+      "p50": 10.68,
+      "p95": 78.64,
+      "p99": 85.58
+    },
+    "by_operation": {
+      "payment": {
+        "count": 4550,
+        "statuses": {
+          "202": 4550
+        }
+      },
+      "summary": {
+        "count": 1148,
+        "statuses": {
+          "200": 1148
+        }
+      }
+    },
+    "accepted": 4550,
+    "processed": 4550,
+    "drain_seconds": 2.082
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 2,
+    "edition": "2025",
+    "workers": 8,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.048,
+    "requests": 4090,
+    "requests_per_second": 407.04,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 19.62,
+      "p50": 6.99,
+      "p95": 68.79,
+      "p99": 72.45
+    },
+    "by_operation": {
+      "payment": {
+        "count": 3269,
+        "statuses": {
+          "202": 3269
+        }
+      },
+      "summary": {
+        "count": 821,
+        "statuses": {
+          "200": 821
+        }
+      }
+    },
+    "accepted": 3269,
+    "processed": 3269,
+    "drain_seconds": 0.003
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 3,
+    "edition": "2025",
+    "workers": 8,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.07,
+    "requests": 4319,
+    "requests_per_second": 428.91,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 18.61,
+      "p50": 6.74,
+      "p95": 72.7,
+      "p99": 78.1
+    },
+    "by_operation": {
+      "payment": {
+        "count": 3453,
+        "statuses": {
+          "202": 3453
+        }
+      },
+      "summary": {
+        "count": 866,
+        "statuses": {
+          "200": 866
+        }
+      }
+    },
+    "accepted": 3453,
+    "processed": 3453,
+    "drain_seconds": 0.508
+  },
+  {
+    "loop": "asyncio",
+    "repeat": 3,
+    "edition": "2025",
+    "workers": 16,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.032,
+    "requests": 5993,
+    "requests_per_second": 597.37,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 26.74,
+      "p50": 11.29,
+      "p95": 78.74,
+      "p99": 86.29
+    },
+    "by_operation": {
+      "payment": {
+        "count": 4789,
+        "statuses": {
+          "202": 4789
+        }
+      },
+      "summary": {
+        "count": 1204,
+        "statuses": {
+          "200": 1204
+        }
+      }
+    },
+    "accepted": 4789,
+    "processed": 4789,
+    "drain_seconds": 4.207
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 3,
+    "edition": "2025",
+    "workers": 8,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.01,
+    "requests": 4410,
+    "requests_per_second": 440.54,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 18.14,
+      "p50": 6.9,
+      "p95": 72.01,
+      "p99": 76.21
+    },
+    "by_operation": {
+      "payment": {
+        "count": 3525,
+        "statuses": {
+          "202": 3525
+        }
+      },
+      "summary": {
+        "count": 885,
+        "statuses": {
+          "200": 885
+        }
+      }
+    },
+    "accepted": 3525,
+    "processed": 3525,
+    "drain_seconds": 0.523
+  },
+  {
+    "loop": "uvloop",
+    "repeat": 3,
+    "edition": "2025",
+    "workers": 16,
+    "target_seconds": 10.0,
+    "per_worker_rate_cap": 0,
+    "elapsed_seconds": 10.027,
+    "requests": 5635,
+    "requests_per_second": 561.99,
+    "unexpected_responses": 0,
+    "latency_ms": {
+      "mean": 28.42,
+      "p50": 15.19,
+      "p95": 74.51,
+      "p99": 82.38
+    },
+    "by_operation": {
+      "payment": {
+        "count": 4503,
+        "statuses": {
+          "202": 4503
+        }
+      },
+      "summary": {
+        "count": 1132,
+        "statuses": {
+          "200": 1132
+        }
+      }
+    },
+    "accepted": 4503,
+    "processed": 4503,
+    "drain_seconds": 2.61
+  }
+]
