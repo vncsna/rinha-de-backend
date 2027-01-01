@@ -1,0 +1,13 @@
+.venv/
+.git/
+.pytest_cache/
+.hypothesis/
+__pycache__/
+*.py[cod]
+tests/
+evaluation/
+scripts/
+envoy/
+README.md
+RESULTS.md
+DESIGN.md

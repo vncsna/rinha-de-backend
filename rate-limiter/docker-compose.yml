@@ -1,0 +1,102 @@
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory-policy", "volatile-ttl"]
+    ports:
+      - "6390:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      timeout: 1s
+      retries: 30
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ratelimiter
+      POSTGRES_PASSWORD: ratelimiter
+      POSTGRES_DB: ratelimiter
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ratelimiter -d ratelimiter"]
+      interval: 1s
+      timeout: 1s
+      retries: 30
+
+  # Central decision service: HTTP /v1/check (:8000) + Envoy RLS gRPC (:50051).
+  service:
+    build: .
+    environment:
+      REDIS_URL: redis://redis:6379/0
+      POLICY_FILE: /app/policies/dev.json
+      GRPC_PORT: "50051"
+    ports:
+      - "8000:8000"
+      - "50051:50051"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+
+  # Two API instances behind their own Envoy sidecars.
+  api1:
+    build: .
+    command: ["uvicorn", "app.echo:app", "--host", "0.0.0.0", "--port", "9000", "--no-access-log"]
+    environment:
+      INSTANCE_NAME: api1
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/')"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+
+  api2:
+    build: .
+    command: ["uvicorn", "app.echo:app", "--host", "0.0.0.0", "--port", "9000", "--no-access-log"]
+    environment:
+      INSTANCE_NAME: api2
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/')"]
+      interval: 1s
+      timeout: 2s
+      retries: 30
+
+  # Envoy sidecar for api1: listeners :10000 (fail-open) / :10001 (fail-closed).
+  sidecar1:
+    image: envoyproxy/envoy:v1.39-latest
+    volumes:
+      - ./envoy/sidecar-api1.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on:
+      service:
+        condition: service_healthy
+      api1:
+        condition: service_healthy
+
+  # Envoy sidecar for api2: listeners :10000 (fail-open) / :10001 (fail-closed).
+  sidecar2:
+    image: envoyproxy/envoy:v1.39-latest
+    volumes:
+      - ./envoy/sidecar-api2.yaml:/etc/envoy/envoy.yaml:ro
+    depends_on:
+      service:
+        condition: service_healthy
+      api2:
+        condition: service_healthy
+
+  # Envoy edge load balancer: :10000 balances across sidecar fail-open
+  # listeners, :10001 balances across sidecar fail-closed listeners.
+  edge:
+    image: envoyproxy/envoy:v1.39-latest
+    volumes:
+      - ./envoy/edge.yaml:/etc/envoy/envoy.yaml:ro
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+    depends_on:
+      - sidecar1
+      - sidecar2

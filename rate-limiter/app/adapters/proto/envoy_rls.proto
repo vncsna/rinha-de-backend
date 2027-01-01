@@ -1,0 +1,95 @@
+// Wire-compatible subset of the Envoy external rate limit service protocol.
+//
+// Message and field numbers mirror the upstream protos so Envoy can call this
+// service without vendoring the full transitive proto closure:
+//   - envoy/service/ratelimit/v3/rls.proto
+//       RateLimitRequest, RateLimitResponse, DescriptorStatus, QuotaMode,
+//       RateLimitService
+//   - envoy/extensions/common/ratelimit/v3/ratelimit.proto
+//       RateLimitDescriptor
+//   - envoy/config/core/v3/base.proto
+//       HeaderValue (defined locally with the same field numbers)
+//
+// Regenerate with scripts/gen_protos.sh.
+
+syntax = "proto3";
+
+package envoy.service.ratelimit.v3;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/wrappers.proto";
+
+message HeaderValue {
+  string key = 1;
+  string value = 2;
+}
+
+message RateLimitDescriptor {
+  message Entry {
+    string key = 1;
+    string value = 2;
+  }
+
+  repeated Entry entries = 1;
+  google.protobuf.UInt64Value hits_addend = 3;
+  bool is_negative_hits = 4;
+}
+
+enum QuotaMode {
+  DEFAULT = 0;
+  CHECK_AND_CONSUME = 1;
+  CHECK = 2;
+  CONSUME = 3;
+}
+
+message RateLimitRequest {
+  string domain = 1;
+  repeated RateLimitDescriptor descriptors = 2;
+  uint32 hits_addend = 3;
+  QuotaMode quota_mode = 4;
+}
+
+message RateLimitResponse {
+  enum Code {
+    UNKNOWN = 0;
+    OK = 1;
+    OVER_LIMIT = 2;
+  }
+
+  message RateLimit {
+    enum Unit {
+      UNKNOWN = 0;
+      SECOND = 1;
+      MINUTE = 2;
+      HOUR = 3;
+      DAY = 4;
+      WEEK = 7;
+      MONTH = 5;
+      YEAR = 6;
+    }
+
+    uint32 requests_per_unit = 1;
+    Unit unit = 2;
+    string name = 3;
+    google.protobuf.UInt32Value unit_multiplier = 4;
+  }
+
+  message DescriptorStatus {
+    Code code = 1;
+    RateLimit current_limit = 2;
+    uint32 limit_remaining = 3;
+    google.protobuf.Duration duration_until_reset = 4;
+    bool shadow_over_limit = 6;
+  }
+
+  Code overall_code = 1;
+  repeated DescriptorStatus statuses = 2;
+  repeated HeaderValue response_headers_to_add = 3;
+  repeated HeaderValue request_headers_to_add = 4;
+  bytes raw_body = 5;
+  QuotaMode quota_mode = 8;
+}
+
+service RateLimitService {
+  rpc ShouldRateLimit(RateLimitRequest) returns (RateLimitResponse);
+}

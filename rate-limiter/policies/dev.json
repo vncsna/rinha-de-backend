@@ -1,0 +1,52 @@
+{
+  "policies": [
+    {
+      "id": "apikey.read",
+      "enabled": true,
+      "identity": "api_key",
+      "match": {
+        "domain": "api",
+        "descriptor": { "generic_key": "api.read" }
+      },
+      "algorithm": "sliding_window_counter",
+      "limit": 5,
+      "window_seconds": 60,
+      "fail_mode": "open"
+    },
+    {
+      "id": "ip.read",
+      "enabled": true,
+      "identity": "ip",
+      "match": {
+        "domain": "api",
+        "descriptor": { "generic_key": "api.read" }
+      },
+      "algorithm": "sliding_window_counter",
+      "limit": 10,
+      "window_seconds": 60,
+      "mask": { "v4": 24, "v6": 64 },
+      "fail_mode": "open"
+    },
+    {
+      "id": "apikey.requests",
+      "enabled": true,
+      "identity": "api_key",
+      "match": { "domain": "api", "route": "POST /v1/*" },
+      "algorithm": "sliding_window_counter",
+      "limit": 1000,
+      "window_seconds": 60,
+      "fail_mode": "open"
+    },
+    {
+      "id": "ip.requests",
+      "enabled": true,
+      "identity": "ip",
+      "match": { "domain": "api", "route": "POST /v1/*" },
+      "algorithm": "sliding_window_counter",
+      "limit": 60,
+      "window_seconds": 60,
+      "mask": { "v4": 24, "v6": 64 },
+      "fail_mode": "open"
+    }
+  ]
+}
