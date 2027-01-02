@@ -28,6 +28,33 @@
       "fail_mode": "open"
     },
     {
+      "id": "apikey.write",
+      "enabled": true,
+      "identity": "api_key",
+      "match": {
+        "domain": "api",
+        "descriptor": { "generic_key": "api.write" }
+      },
+      "algorithm": "sliding_window_counter",
+      "limit": 3,
+      "window_seconds": 60,
+      "fail_mode": "closed"
+    },
+    {
+      "id": "ip.write",
+      "enabled": true,
+      "identity": "ip",
+      "match": {
+        "domain": "api",
+        "descriptor": { "generic_key": "api.write" }
+      },
+      "algorithm": "sliding_window_counter",
+      "limit": 10,
+      "window_seconds": 60,
+      "mask": { "v4": 24, "v6": 64 },
+      "fail_mode": "closed"
+    },
+    {
       "id": "apikey.requests",
       "enabled": true,
       "identity": "api_key",

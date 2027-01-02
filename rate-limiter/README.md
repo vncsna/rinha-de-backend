@@ -27,9 +27,9 @@ app/
 sdk/                    # async client + FastAPI middleware helper
 policies/dev.json       # sample policies
 migrations/             # PostgreSQL policy tables + triggers/audit
-envoy/edge.yaml         # Envoy edge load balancer (round-robin across both sidecars)
-envoy/sidecar-api1.yaml # Envoy sidecar for api1 (fail-open :10000, fail-closed :10001)
-envoy/sidecar-api2.yaml # Envoy sidecar for api2 (fail-open :10000, fail-closed :10001)
+envoy/edge.yaml         # Envoy edge LB: single :10000, per-endpoint fail-open/closed routing
+envoy/sidecar-api1.yaml # Envoy sidecar for api1 (internal :10000 open, :10001 closed)
+envoy/sidecar-api2.yaml # Envoy sidecar for api2 (internal :10000 open, :10001 closed)
 scripts/                # verify.sh, seed_policies.py, gen_protos.sh
 tests/                  # unit, lua (mock Redis), integration, envoy e2e
 evaluation/load/        # load generator (measurement only)
@@ -38,7 +38,7 @@ evaluation/load/        # load generator (measurement only)
 ## Topology (docker compose)
 
 ```
-client ──▶ edge (Envoy :10000 fail-open / :10001 fail-closed)
+client ──▶ edge (Envoy :10000; per-endpoint fail-open/closed)
              ├──▶ sidecar1 (Envoy) ──▶ api1   ─┐
              └──▶ sidecar2 (Envoy) ──▶ api2    ├─ gRPC ShouldRateLimit ─▶ ratelimiter service
                                                 │                              │
@@ -63,13 +63,24 @@ REDIS_URL=redis://127.0.0.1:6390/0 POLICY_FILE=policies/dev.json \
 ```
 
 Or bring up the full topology with Docker Compose (Redis, limiter service,
-api1 + api2, sidecar1 + sidecar2, Envoy edge load balancer on
-`:10000`/`:10001`):
+api1 + api2, sidecar1 + sidecar2, Envoy edge load balancer on `:10000`):
 
 ```bash
 docker compose up -d --build redis service api1 api2 sidecar1 sidecar2 edge
 curl -i -H 'x-api-key: sk_demo' http://127.0.0.1:10000/hello
+curl -i -H 'x-api-key: sk_demo' http://127.0.0.1:10000/v1/payments
 ```
+
+Fail-open vs fail-closed is chosen **by endpoint**, not by port:
+
+| Endpoint | Policies (dev) | If Redis fails (`fail_mode`) | If limiter service is unreachable |
+|---|---|---|---|
+| `GET /v1/payments*` | `apikey.write` (3/60s), `ip.write` | closed → 429 | closed → 500 |
+| everything else, e.g. `GET /hello` | `apikey.read` (5/60s), `ip.read` | open → allowed | open → allowed |
+
+Both behaviors are served from the single edge port `:10000`; the edge routes
+`/v1/payments` to the sidecars' fail-closed internal listener and everything
+else to their fail-open listener.
 
 ## API
 
@@ -216,24 +227,36 @@ app.middleware("http")(
 
 ## Envoy integration (Envoy edge LB + 2 sidecars + 2 APIs)
 
-`envoy/edge.yaml` is the Envoy edge load balancer:
+`envoy/edge.yaml` is the Envoy edge load balancer with a single public
+listener on `:10000`. It routes **by endpoint**:
 
-- `:10000` round-robins to the `sidecars_open` cluster
-  (`sidecar1:10000`, `sidecar2:10000` — sidecar fail-open listeners).
-- `:10001` round-robins to the `sidecars_closed` cluster
-  (`sidecar1:10001`, `sidecar2:10001` — sidecar fail-closed listeners).
+- `/v1/payments*` → `sidecars_closed` cluster (round-robins
+  `sidecar1:10001`, `sidecar2:10001` — sidecars' fail-closed internal
+  listener, `failure_mode_deny: true`).
+- everything else → `sidecars_open` cluster (round-robins
+  `sidecar1:10000`, `sidecar2:10000` — sidecars' fail-open internal listener,
+  `failure_mode_deny: false`).
 - `use_remote_address: true` appends the client address to `X-Forwarded-For`;
   routes retry once on `connect-failure,refused-stream` so a dead sidecar
   fails over to the other instance.
+
+Envoy has no per-route `failure_mode_deny` flag (it is a property of the
+filter/listener), so the two sidecar listeners are internal plumbing; the
+public contract is endpoint-based (`/v1/payments` closed, everything else
+open) and the client only ever uses `:10000`.
 
 `envoy/sidecar-api1.yaml` and `envoy/sidecar-api2.yaml` are Envoy sidecars, one
 per API instance (`api1:9000`, `api2:9000`). Each configures:
 
 - `envoy.filters.http.ratelimit` with `domain: api`, gRPC cluster `ratelimit`
   (HTTP/2, our `:50051`), `enable_x_ratelimit_headers: DRAFT_VERSION_03`.
-- Two listeners for the same route:
+- Two internal listeners (selected by the edge per endpoint, not published to
+  clients):
   - `:10000` — `failure_mode_deny: false` (fail-open when the RLS is down),
   - `:10001` — `failure_mode_deny: true` (returns 500 when the RLS is down).
+- Routes: `/v1/payments` emits `generic_key=api.write` (policies
+  `apikey.write`/`ip.write`, `fail_mode: closed`); `/` emits
+  `generic_key=api.read` (policies `apikey.read`/`ip.read`, `fail_mode: open`).
 - `use_remote_address: true`, `xff_num_trusted_hops: 1` — trusts the single
   edge Envoy hop so `masked_remote_address` is computed from the client address
   the edge forwarded.
@@ -280,9 +303,12 @@ scripts/verify.sh all          # everything above
 - JUnit XML and load results are written to
   `/tmp/opencode/verify/rate-limiter/` (override with `VERIFY_ARTIFACTS_DIR`).
 - Integration/envoy projects use host ports `6390` (Redis), `5433` (Postgres),
-  `8000`/`50051` (rate limiter service), `10000`/`10001` (Envoy edge LB).
-- The envoy e2e test asserts the edge distributes requests across both
-  `api1`/`api2` instances and that both sidecars share counters in Redis.
+  `8000`/`50051` (rate limiter service), `10000` (Envoy edge LB).
+- The envoy e2e tests assert the edge distributes requests across both
+  `api1`/`api2` instances, both sidecars share counters in Redis, and
+  `/v1/payments` vs `/hello` show closed vs open behavior both when Redis is
+  stopped and when the limiter service is stopped (all via the single edge
+  port).
 - `tests/lua/run.lua` runs deterministic boundary/batch/all-or-nothing cases
   against a mocked `redis.call`/`TIME`.
 

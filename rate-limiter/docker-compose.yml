@@ -88,15 +88,14 @@ services:
       api2:
         condition: service_healthy
 
-  # Envoy edge load balancer: :10000 balances across sidecar fail-open
-  # listeners, :10001 balances across sidecar fail-closed listeners.
+  # Envoy edge load balancer: one public port. Fail-open vs fail-closed is
+  # chosen by endpoint route (/v1/payments -> closed, everything else -> open).
   edge:
     image: envoyproxy/envoy:v1.39-latest
     volumes:
       - ./envoy/edge.yaml:/etc/envoy/envoy.yaml:ro
     ports:
       - "10000:10000"
-      - "10001:10001"
     depends_on:
       - sidecar1
       - sidecar2

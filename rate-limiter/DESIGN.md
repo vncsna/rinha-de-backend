@@ -592,6 +592,19 @@ Two failure knobs, at different layers:
   a normal `429`. Only if the whole adapter is broken does Envoy's
   `failure_mode_deny` kick in.
 
+**Per-endpoint open/closed:** Envoy has no per-route `failure_mode_deny`
+(it is a filter/listener property). Two mechanisms give per-endpoint behavior
+without exposing two ports:
+
+1. Redis-down behavior is per policy: each endpoint's descriptor matches
+   policies with its own `fail_mode` (e.g. `api.read` → open, `api.write` →
+   closed).
+2. RLS-unreachable behavior: each sidecar runs two internal listeners
+   (`failure_mode_deny: false` and `true`). A single public edge listener
+   routes endpoints by path to the matching sidecar pool
+   (`/v1/payments` → closed pool on sidecar `:10001`, everything else → open
+   pool on sidecar `:10000`). Clients only see the single edge port.
+
 Latency: the Envoy path adds one gRPC hop (Envoy → RLS) before the Redis
 call. Keep the adapter close to Redis, use a tight gRPC timeout
 (50–100 ms), reuse the HTTP/2 connection (Envoy does), and keep the
@@ -829,7 +842,9 @@ validation until implemented; both HTTP and Envoy adapters exist; policies can
 come from a JSON file or PostgreSQL (migration + NOTIFY/poll reload + audit);
 `retry_after_ms` uses the closed-form decay; Envoy trust is configured with
 `use_remote_address: true` in the sample config; IP masking supports both
-exact IP and `{"v4": ..., "v6": ...}` prefixes. Remaining items below are
+exact IP and `{"v4": ..., "v6": ...}` prefixes; fail-open/closed is selected
+per endpoint (policy `fail_mode` for Redis failures, edge path routing to
+sidecar open/closed listeners for RLS outages). Remaining items below are
 still open for future work:
 
 1. **Fail mode default:** proposed `open`, but security-sensitive policies

@@ -1,8 +1,10 @@
 static_resources:
-  # Edge load balancer: routes to the two API sidecars (round-robin).
+  # Single public edge listener: fail-open vs fail-closed is chosen by endpoint
+  # (route), not by port. The sidecars expose two internal listeners
+  # (:10000 fail-open, :10001 fail-closed); this edge routes each endpoint to
+  # the matching sidecar pool.
   listeners:
-    # Fail-open path: sidecars have failure_mode_deny=false.
-    - name: edge_open
+    - name: edge
       address:
         socket_address: { address: 0.0.0.0, port_value: 10000 }
       filter_chains:
@@ -10,14 +12,23 @@ static_resources:
             - name: envoy.filters.network.http_connection_manager
               typed_config:
                 "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
-                stat_prefix: edge_open
+                stat_prefix: edge
                 use_remote_address: true
                 route_config:
-                  name: edge_open_route
+                  name: edge_route
                   virtual_hosts:
-                    - name: sidecar_pool_open
+                    - name: edge
                       domains: ["*"]
                       routes:
+                        # Sensitive endpoints: fail-closed when the RLS is down.
+                        - match: { prefix: "/v1/payments" }
+                          route:
+                            cluster: sidecars_closed
+                            timeout: 10s
+                            retry_policy:
+                              retry_on: "connect-failure,refused-stream"
+                              num_retries: 1
+                        # Everything else: fail-open when the RLS is down.
                         - match: { prefix: "/" }
                           route:
                             cluster: sidecars_open
@@ -30,36 +41,8 @@ static_resources:
                     typed_config:
                       "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
 
-    # Fail-closed path: sidecars have failure_mode_deny=true.
-    - name: edge_closed
-      address:
-        socket_address: { address: 0.0.0.0, port_value: 10001 }
-      filter_chains:
-        - filters:
-            - name: envoy.filters.network.http_connection_manager
-              typed_config:
-                "@type": type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager
-                stat_prefix: edge_closed
-                use_remote_address: true
-                route_config:
-                  name: edge_closed_route
-                  virtual_hosts:
-                    - name: sidecar_pool_closed
-                      domains: ["*"]
-                      routes:
-                        - match: { prefix: "/" }
-                          route:
-                            cluster: sidecars_closed
-                            timeout: 10s
-                            retry_policy:
-                              retry_on: "connect-failure,refused-stream"
-                              num_retries: 1
-                http_filters:
-                  - name: envoy.filters.http.router
-                    typed_config:
-                      "@type": type.googleapis.com/envoy.extensions.filters.http.router.v3.Router
-
   clusters:
+    # Sidecars' fail-open listeners (failure_mode_deny: false).
     - name: sidecars_open
       type: STRICT_DNS
       connect_timeout: 0.25s
@@ -75,6 +58,7 @@ static_resources:
                   address:
                     socket_address: { address: sidecar2, port_value: 10000 }
 
+    # Sidecars' fail-closed listeners (failure_mode_deny: true).
     - name: sidecars_closed
       type: STRICT_DNS
       connect_timeout: 0.25s

@@ -17,7 +17,7 @@ only, not capacity guarantees.
 | Unit/property | `pytest -m unit` | 63 passed |
 | Lua mock harness | `lua5.1 tests/lua/run.lua app/core/store/scripts/check_batch.lua` | 27 checks passed |
 | Integration (Redis + Postgres) | `pytest -m integration` | 23 passed |
-| Envoy end-to-end | `pytest -m envoy` vs real Envoy v1.39 | 4 passed |
+| Envoy end-to-end | `pytest -m envoy` vs real Envoy v1.39 | 6 passed |
 | Load | `evaluation/load/loadgen.py`, 2000 checks, concurrency 50, unique keys, `apikey.requests` policy | see below |
 
 `scripts/verify.sh all` exits 0.
@@ -51,13 +51,16 @@ What the suites cover:
   rejected keeping last-known-good snapshot, audit rows, renamed/broken table
   keeps serving, cold start with unavailable DB uses default snapshot,
   HTTP + Postgres hot reload keeps counters when only the limit changes.
-- **Envoy e2e (Envoy edge LB → 2 Envoy sidecars → api1/api2)**: API-key
+- **Envoy e2e (Envoy edge LB :10000 → 2 Envoy sidecars → api1/api2)**: API-key
   descriptor limit + `x-ratelimit-*` headers + `Retry-After` on 429; keyless
   requests IP-limited with masked `/24` key; the edge round-robins across both
   `api1` and `api2` while both sidecars share counters (same Redis key);
-  counters shared between `/v1/check` and Envoy; stopping the service produces
-  200 via edge `:10000` (fail-open sidecars) and 500 via edge `:10001`
-  (`failure_mode_deny: true` sidecars).
+  counters shared between `/v1/check` and Envoy; `/v1/payments` uses its own
+  `apikey.write`/`ip.write` policies; per-endpoint fail open/closed through
+  the single edge port: with the limiter service stopped, `/hello` returns 200
+  and `/v1/payments` returns 500; with Redis stopped, `/hello` (open policy)
+  returns 200 and `/v1/payments` (closed policy) returns 429, then recovers
+  after Redis restarts.
 
 ### Load measurement (2000 checks, concurrency 50, unique keys)
 
@@ -68,12 +71,12 @@ loopback, load generator on host):
 {
   "requests": 2000,
   "concurrency": 50,
-  "wall_seconds": 5.3039,
-  "throughput_rps": 377.1,
+  "wall_seconds": 5.2644,
+  "throughput_rps": 379.9,
   "allowed": 2000,
   "denied": 0,
   "errors": 0,
-  "latency_ms": {"p50": 82.45, "p95": 385.12, "p99": 620.61},
+  "latency_ms": {"p50": 83.97, "p95": 396.46, "p99": 636.38},
   "unique_keys": true
 }
 ```

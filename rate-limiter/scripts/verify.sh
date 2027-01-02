@@ -32,7 +32,6 @@ LOAD_PROJECT="${LOAD_PROJECT:-ratelimiter-load}"
 export REDIS_URL="${REDIS_URL:-redis://127.0.0.1:6390/0}"
 export DATABASE_URL="${DATABASE_URL:-postgresql://ratelimiter:ratelimiter@127.0.0.1:5433/ratelimiter}"
 export ENVOY_URL="${ENVOY_URL:-http://127.0.0.1:10000}"
-export ENVOY_FAIL_CLOSED_URL="${ENVOY_FAIL_CLOSED_URL:-http://127.0.0.1:10001}"
 export LIMITER_URL="${LIMITER_URL:-http://127.0.0.1:8000}"
 export COMPOSE_PROJECT="$ENVOY_PROJECT"
 

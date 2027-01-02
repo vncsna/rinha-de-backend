@@ -14,7 +14,6 @@ from app.core.identity import hash_api_key
 pytestmark = pytest.mark.envoy
 
 ENVOY_URL = os.environ.get("ENVOY_URL", "http://127.0.0.1:10000")
-ENVOY_FAIL_CLOSED_URL = os.environ.get("ENVOY_FAIL_CLOSED_URL", "http://127.0.0.1:10001")
 LIMITER_URL = os.environ.get("LIMITER_URL", "http://127.0.0.1:8000")
 COMPOSE_PROJECT = os.environ.get("COMPOSE_PROJECT", "ratelimiter-envoy")
 
@@ -33,6 +32,22 @@ async def _wait_http(url: str, accepted: tuple[int, ...], timeout: float = 20.0)
     return False
 
 
+async def _poll_status(
+    client: httpx.AsyncClient, url: str, *, headers: dict[str, str] | None = None,
+    expected: int, timeout: float = 10.0,
+) -> httpx.Response | None:
+    deadline = asyncio.get_running_loop().time() + timeout
+    while asyncio.get_running_loop().time() < deadline:
+        try:
+            response = await client.get(url, headers=headers or {})
+            if response.status_code == expected:
+                return response
+        except httpx.HTTPError:
+            pass
+        await asyncio.sleep(0.2)
+    return None
+
+
 @pytest.fixture(scope="module", autouse=True)
 def envoy_stack_ready():
     deadline = time.monotonic() + 30.0
@@ -45,6 +60,16 @@ def envoy_stack_ready():
                 pass
             time.sleep(0.2)
     pytest.fail(f"Envoy stack is not reachable at {ENVOY_URL} (run scripts/verify.sh envoy)")
+
+
+def compose(*args: str) -> None:
+    subprocess.run(
+        ["docker", "compose", "-p", COMPOSE_PROJECT, *args],
+        check=True,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
 
 
 async def test_api_key_descriptor_limit_headers_and_keys(redis_client):
@@ -108,10 +133,34 @@ async def test_keyless_request_is_ip_limited(redis_client):
         assert int(denied.headers["retry-after"]) >= 1
 
     assert instances == {"api1", "api2"}
-
     assert await redis_client.keys("rl:apikey.read:*") == []
     ip_keys = await redis_client.keys("rl:ip.read:sliding_window_counter:ip:*")
     assert len(ip_keys) == 1
+
+
+async def test_payments_endpoint_uses_its_own_policies(redis_client):
+    instances: set[str] = set()
+    raw_key = "payments-key-1"
+    async with httpx.AsyncClient(base_url=ENVOY_URL, timeout=5.0) as client:
+        for expected_remaining in ("2", "1", "0"):
+            response = await client.get("/v1/payments", headers={"x-api-key": raw_key})
+            assert response.status_code == 200, response.text
+            assert "apikey.write" in response.headers["x-ratelimit-limit"]
+            assert response.headers["x-ratelimit-remaining"] == expected_remaining
+            instances.add(response.json()["instance"])
+
+        denied = await client.get("/v1/payments", headers={"x-api-key": raw_key})
+        assert denied.status_code == 429
+        assert "apikey.write" in denied.headers["x-ratelimit-limit"]
+        assert int(denied.headers["retry-after"]) >= 1
+
+    assert instances == {"api1", "api2"}
+    assert await redis_client.hget(
+        "rl:apikey.write:sliding_window_counter:" + hash_api_key(raw_key), "curr"
+    ) == "3"
+    # Read-endpoint policies/counters were not touched by payments requests.
+    assert await redis_client.keys("rl:apikey.read:*") == []
+    assert await redis_client.keys("rl:ip.read:*") == []
 
 
 async def test_counters_are_shared_between_http_and_envoy(redis_client):
@@ -133,57 +182,87 @@ async def test_counters_are_shared_between_http_and_envoy(redis_client):
         assert (await envoy.get("/hello", headers={"x-api-key": raw_key})).status_code == 429
 
 
-async def test_failure_modes_when_rls_service_is_stopped(redis_client):
+async def test_fail_modes_per_endpoint_when_rls_service_is_stopped(redis_client):
     if shutil.which("docker") is None:
         pytest.skip("docker CLI not available for failure-mode test")
-
-    def compose(*args: str) -> None:
-        subprocess.run(
-            ["docker", "compose", "-p", COMPOSE_PROJECT, *args],
-            check=True,
-            capture_output=True,
-            text=True,
-            timeout=60,
-        )
 
     try:
         compose("stop", "service")
 
         async with httpx.AsyncClient(timeout=2.0) as client:
-            # Port 10000 has failure_mode_deny=false -> request is allowed.
-            deadline = asyncio.get_running_loop().time() + 10.0
-            fail_open_status = None
-            while asyncio.get_running_loop().time() < deadline:
-                try:
-                    response = await client.get(
-                        ENVOY_URL + "/hello", headers={"x-api-key": "fail-open-key"}
-                    )
-                    if response.status_code == 200:
-                        fail_open_status = response.status_code
-                        break
-                except httpx.HTTPError:
-                    pass
-                await asyncio.sleep(0.2)
-            assert fail_open_status == 200
+            # Default endpoint (/hello): edge routes to sidecars' fail-open
+            # listeners -> request is allowed when the RLS is unreachable.
+            fail_open = await _poll_status(
+                client,
+                ENVOY_URL + "/hello",
+                headers={"x-api-key": "fail-open-key"},
+                expected=200,
+                timeout=10.0,
+            )
+            assert fail_open is not None
 
-            # Port 10001 has failure_mode_deny=true -> 500.
-            deadline = asyncio.get_running_loop().time() + 10.0
-            fail_closed_status = None
-            while asyncio.get_running_loop().time() < deadline:
-                try:
-                    response = await client.get(
-                        ENVOY_FAIL_CLOSED_URL + "/hello",
-                        headers={"x-api-key": "fail-closed-key"},
-                    )
-                    if response.status_code == 500:
-                        fail_closed_status = response.status_code
-                        break
-                except httpx.HTTPError:
-                    pass
-                await asyncio.sleep(0.2)
-            assert fail_closed_status == 500
+            # Sensitive endpoint (/v1/payments): edge routes to sidecars'
+            # fail-closed listeners -> 500 when the RLS is unreachable.
+            fail_closed = await _poll_status(
+                client,
+                ENVOY_URL + "/v1/payments",
+                headers={"x-api-key": "fail-closed-key"},
+                expected=500,
+                timeout=10.0,
+            )
+            assert fail_closed is not None
     finally:
         compose("start", "service")
         assert await _wait_http(LIMITER_URL + "/healthz", accepted=(200,), timeout=30.0)
-        # Give the Envoy gRPC channel a moment to reconnect.
+        # Give the Envoy gRPC channels a moment to reconnect.
         assert await _wait_http(ENVOY_URL + "/hello", accepted=(200, 429), timeout=10.0)
+
+
+async def test_fail_modes_per_endpoint_when_redis_is_stopped(redis_client):
+    if shutil.which("docker") is None:
+        pytest.skip("docker CLI not available for failure-mode test")
+
+    compose("stop", "redis")
+    try:
+        async with httpx.AsyncClient(timeout=2.0) as client:
+            # Redis down, RLS alive. Read policies fail_mode=open -> allowed.
+            open_response = await _poll_status(
+                client,
+                ENVOY_URL + "/hello",
+                headers={"x-api-key": "redis-down-read"},
+                expected=200,
+                timeout=10.0,
+            )
+            assert open_response is not None
+
+            # Write policies fail_mode=closed -> RLS returns OVER_LIMIT -> 429.
+            closed_response = await _poll_status(
+                client,
+                ENVOY_URL + "/v1/payments",
+                headers={"x-api-key": "redis-down-write"},
+                expected=429,
+                timeout=10.0,
+            )
+            assert closed_response is not None
+            assert 'apikey.write' in closed_response.headers["x-ratelimit-limit"]
+            assert int(closed_response.headers["retry-after"]) >= 1
+    finally:
+        compose("start", "redis")
+        deadline = asyncio.get_running_loop().time() + 30.0
+        while asyncio.get_running_loop().time() < deadline:
+            try:
+                if await redis_client.ping():
+                    break
+            except Exception:
+                pass
+            await asyncio.sleep(0.2)
+        # Service reconnects to Redis; requests succeed again.
+        async with httpx.AsyncClient(timeout=2.0) as client:
+            recovered = await _poll_status(
+                client,
+                ENVOY_URL + "/v1/payments",
+                headers={"x-api-key": "redis-back-key"},
+                expected=200,
+                timeout=10.0,
+            )
+            assert recovered is not None

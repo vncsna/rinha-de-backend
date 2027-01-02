@@ -18,6 +18,24 @@ static_resources:
                     - name: echo
                       domains: ["*"]
                       routes:
+                        # Payments endpoint uses its own descriptor/policies
+                        # (apikey.write / ip.write, fail_mode closed).
+                        - match: { prefix: "/v1/payments" }
+                          route: { cluster: echo }
+                          typed_per_filter_config:
+                            envoy.filters.http.ratelimit:
+                              "@type": type.googleapis.com/envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute
+                              rate_limits:
+                                - actions:
+                                    - generic_key: { descriptor_value: "api.write" }
+                                    - request_headers:
+                                        header_name: "x-api-key"
+                                        descriptor_key: "x-api-key"
+                                - actions:
+                                    - generic_key: { descriptor_value: "api.write" }
+                                    - masked_remote_address:
+                                        v4_prefix_mask_len: 24
+                                        v6_prefix_mask_len: 64
                         - match: { prefix: "/" }
                           route: { cluster: echo }
                           typed_per_filter_config:
@@ -69,6 +87,24 @@ static_resources:
                     - name: echo
                       domains: ["*"]
                       routes:
+                        # Payments endpoint uses its own descriptor/policies
+                        # (apikey.write / ip.write, fail_mode closed).
+                        - match: { prefix: "/v1/payments" }
+                          route: { cluster: echo }
+                          typed_per_filter_config:
+                            envoy.filters.http.ratelimit:
+                              "@type": type.googleapis.com/envoy.extensions.filters.http.ratelimit.v3.RateLimitPerRoute
+                              rate_limits:
+                                - actions:
+                                    - generic_key: { descriptor_value: "api.write" }
+                                    - request_headers:
+                                        header_name: "x-api-key"
+                                        descriptor_key: "x-api-key"
+                                - actions:
+                                    - generic_key: { descriptor_value: "api.write" }
+                                    - masked_remote_address:
+                                        v4_prefix_mask_len: 24
+                                        v6_prefix_mask_len: 64
                         - match: { prefix: "/" }
                           route: { cluster: echo }
                           typed_per_filter_config:
